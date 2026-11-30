@@ -1,0 +1,349 @@
+// =============================================================================
+// 题库数据文件（以后出新题或更新踩坑笔记，只需要更新这里再 push 到 GitHub 即可！）
+// =============================================================================
+window.PROBLEMS = [
+  {
+    id: "p01-contains-duplicate",
+    num: "01",
+    title: "存在重复元素（LeetCode 217）",
+    topic: "哈希表",
+    difficulty: "简单",
+    batch: "练习 01",
+    status: "reviewed", // "reviewed"（考过的题） | "new"（新出的题）
+    dateAdded: "2026-11-26",
+    description: "给你一个整数列表 nums，如果任意数字出现至少两次返回 True，全部互不相同返回 False。",
+    example: "输入：nums = [1, 2, 3, 1]  ->  输出：True\n输入：nums = [1, 2, 3, 4]  ->  输出：False",
+    hint: "用 set(nums) 一键去重，比较去重前后长度是否相等；或者边遍历边用 seen = set() 记录，遇到已在 seen 里的数直接返回 True。",
+    pitfalls: [
+      "空集合必须写 set()，千万别写成 {}（{} 是空字典）。",
+      "if 条件: return True else: return False 可以直接简写成一行：return len(set(nums)) != len(nums)。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(n)",
+    starter: `def contains_duplicate(nums: list[int]) -> bool:
+    # 在这里写你的代码
+    pass
+`,
+    code: `def contains_duplicate(nums: list[int]) -> bool:
+    # 写法 1：利用 set 自动去重，比较长度（最简洁）
+    return len(set(nums)) != len(nums)
+
+# 写法 2：提前退出（数据量大时更省时间）
+def contains_duplicate_v2(nums: list[int]) -> bool:
+    seen = set()
+    for num in nums:
+        if num in seen:
+            return True
+        seen.add(num)
+    return False`,
+    testCode: `
+def run_tests(ns):
+    if "contains_duplicate" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 contains_duplicate(nums)", "actual": "未找到函数", "error": "请不要修改函数名 contains_duplicate"}]
+    fn = ns["contains_duplicate"]
+    cases = [
+        ([1, 2, 3, 1], True),
+        ([1, 2, 3, 4], False),
+        ([], False),
+        ([5, 5], True),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy())
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p02-two-sum",
+    num: "02",
+    title: "两数之和（LeetCode 1）",
+    topic: "哈希表",
+    difficulty: "简单",
+    batch: "练习 01",
+    status: "reviewed",
+    dateAdded: "2026-11-26",
+    description: "给你整数列表 nums 和目标值 target，找出相加等于 target 的两个数，返回它们的下标（假设一定有唯一解）。",
+    example: "输入：nums = [2, 7, 11, 15], target = 9  ->  输出：[0, 1]\n输入：nums = [3, 3], target = 6          ->  输出：[0, 1]",
+    hint: "用字典 numdict = {} 存「见过的数字 -> 下标」。边用 enumerate(nums) 遍历，边查 target - num 在不在字典里。",
+    pitfalls: [
+      "查不到的时候一定要记得把当前数字存进字典：numdict[num] = i，否则字典永远是空的。",
+      "必须「先查后存」，不能先把所有数存完再查，否则像 nums = [3, 3], target = 6 会自己匹配到自己。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(n)",
+    starter: `def two_sum(nums: list[int], target: int) -> list[int]:
+    # 在这里写你的代码
+    pass
+`,
+    code: `def two_sum(nums: list[int], target: int) -> list[int]:
+    numdict = {}
+    for i, num in enumerate(nums):
+        if target - num in numdict:
+            return [numdict[target - num], i]
+        numdict[num] = i`,
+    testCode: `
+def run_tests(ns):
+    if "two_sum" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 two_sum(nums, target)", "actual": "未找到函数", "error": "请不要修改函数名 two_sum"}]
+    fn = ns["two_sum"]
+    cases = [
+        ([2, 7, 11, 15], 9, [0, 1]),
+        ([3, 2, 4], 6, [1, 2]),
+        ([3, 3], 6, [0, 1]),
+    ]
+    results = []
+    for idx, (raw, target, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy(), target)
+            ok = isinstance(got, list) and sorted(got) == exp
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p03-group-by-length",
+    num: "03",
+    title: "按长度把单词分组",
+    topic: "哈希表",
+    difficulty: "简单",
+    batch: "练习 01",
+    status: "reviewed",
+    dateAdded: "2026-11-26",
+    description: "给你一个单词列表 words，把长度相同的单词放到同一个列表里，返回字典 {长度: [单词列表]}。",
+    example: '输入：["cat", "dog", "apple", "hi"]\n输出：{3: ["cat", "dog"], 5: ["apple"], 2: ["hi"]}',
+    hint: "用 defaultdict(list) 自动为新 key 创建空列表 []，遍历每个 word，往 result[len(word)].append(word) 追加即可。",
+    pitfalls: [
+      "千万别写 len = len(word)！变量名 len 会覆盖 Python 内置函数 len()，直接报 UnboundLocalError，要改叫 length。",
+      "看清题目要求返回整个字典（return result）还是只要分组列表（list(result.values())）。",
+      "用不到下标 i 时，直接写 for word in words: 比 enumerate 更清爽。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(n)",
+    starter: `from collections import defaultdict
+
+def group_by_length(words: list[str]) -> dict[int, list[str]]:
+    # 在这里写你的代码
+    pass
+`,
+    code: `from collections import defaultdict
+
+def group_by_length(words: list[str]) -> dict[int, list[str]]:
+    result = defaultdict(list)
+    for word in words:
+        length = len(word)
+        result[length].append(word)
+    return result`,
+    testCode: `
+def run_tests(ns):
+    if "group_by_length" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 group_by_length(words)", "actual": "未找到函数", "error": "请不要修改函数名 group_by_length"}]
+    fn = ns["group_by_length"]
+    cases = [
+        (["cat", "dog", "apple", "hi"], {3: ["cat", "dog"], 5: ["apple"], 2: ["hi"]}),
+        ([], {}),
+        (["a", "b", "cd"], {1: ["a", "b"], 2: ["cd"]}),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy())
+            ok = isinstance(got, dict) and dict(got) == exp
+            shown = dict(got) if isinstance(got, dict) else got
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"words = {raw}", "expected": repr(exp), "actual": repr(shown), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"words = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p04-bubble-sort",
+    num: "04",
+    title: "手写冒泡排序",
+    topic: "排序",
+    difficulty: "简单",
+    batch: "练习 02",
+    status: "reviewed",
+    dateAdded: "2026-11-30",
+    description: "手写冒泡排序，将整数列表 nums 从小到大原地排序并返回。",
+    example: "输入：[5, 1, 4, 2, 8]  ->  输出：[1, 2, 4, 5, 8]",
+    hint: "外层 i 控轮数 range(n - 1)；内层 j 从 0 到 n - 1 - i 两两比较相邻元素，左边大就交换。每轮用 swap 标记，整轮没交换就提前 break。",
+    pitfalls: [
+      "外层不要加 reversed()！i 从 0 往上增，len(nums) - i - 1 才会每轮逐渐缩短。",
+      "swap = False 必须放在外层循环开头（内层 for j 之前），记录「这一整轮有没有换过」。",
+      "if not swap: break 必须缩进到和 for j 对齐（放在内层循环外面），否则第一次没交换就提前跳出了！"
+    ],
+    timeComplexity: "O(n²)（已有序时 O(n)）",
+    spaceComplexity: "O(1)",
+    starter: `def bubble_sort(nums: list[int]) -> list[int]:
+    # 在这里写你的代码
+    pass
+`,
+    code: `def bubble_sort(nums: list[int]) -> list[int]:
+    n = len(nums)
+    for i in range(n - 1):
+        swap = False
+        for j in range(n - 1 - i):
+            if nums[j] > nums[j + 1]:
+                nums[j], nums[j + 1] = nums[j + 1], nums[j]
+                swap = True
+        if not swap:
+            break
+    return nums`,
+    testCode: `
+def run_tests(ns):
+    if "bubble_sort" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 bubble_sort(nums)", "actual": "未找到函数", "error": "请不要修改函数名 bubble_sort"}]
+    fn = ns["bubble_sort"]
+    cases = [
+        ([5, 1, 4, 2, 8], [1, 2, 4, 5, 8]),
+        ([3, 2, 1], [1, 2, 3]),
+        ([1], [1]),
+        ([], []),
+        ([2, 2, 1, 1], [1, 1, 2, 2]),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            nums = raw.copy()
+            res = fn(nums)
+            got = nums if res is None else res
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p05-move-zeroes",
+    num: "05",
+    title: "移动零（LeetCode 283）",
+    topic: "双指针",
+    difficulty: "简单",
+    batch: "练习 02",
+    status: "reviewed",
+    dateAdded: "2026-11-30",
+    description: "原地修改 nums，把所有 0 移到末尾，同时保持非零元素的相对顺序（不需要返回值）。",
+    example: "输入：nums = [0, 1, 0, 3, 12]  ->  原地变为：[1, 3, 12, 0, 0]",
+    hint: "快慢双指针：slow 指向「下一个非零数该放的下标」，fast 从头扫到尾。遇到 nums[fast] != 0 就交换 nums[slow] 和 nums[fast]，然后 slow += 1。",
+    pitfalls: [
+      "双指针第一铁律：slow = 0 存的是下标（位置），绝对不是元素的值 nums[0]！",
+      "LeetCode 原题要求原地修改，不需要 return。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(1)",
+    starter: `def move_zeroes(nums: list[int]) -> None:
+    # 原地修改 nums，不需要返回值
+    pass
+`,
+    code: `def move_zeroes(nums: list[int]) -> None:
+    slow = 0
+    for fast in range(len(nums)):
+        if nums[fast] != 0:
+            nums[fast], nums[slow] = nums[slow], nums[fast]
+            slow += 1`,
+    testCode: `
+def run_tests(ns):
+    if "move_zeroes" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 move_zeroes(nums)", "actual": "未找到函数", "error": "请不要修改函数名 move_zeroes"}]
+    fn = ns["move_zeroes"]
+    cases = [
+        ([0, 1, 0, 3, 12], [1, 3, 12, 0, 0]),
+        ([0], [0]),
+        ([1, 2, 3], [1, 2, 3]),
+        ([0, 0, 1], [1, 0, 0]),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            nums = raw.copy()
+            fn(nums)
+            ok = (nums == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(nums), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p06-string-compression",
+    num: "06",
+    title: "压缩字符串（LeetCode 443）",
+    topic: "双指针",
+    difficulty: "中等",
+    batch: "练习 02",
+    status: "reviewed",
+    dateAdded: "2026-11-30",
+    description: "原地压缩字符数组 chars：连续相同字符压缩成「字符 + 次数」（次数为 1 不写数字，次数 >= 10 拆成单个字符），返回压缩后的新长度。",
+    example: '输入：["a", "a", "b", "b"]           ->  前 4 位变为 ["a", "2", "b", "2"]，返回 4\n输入：["a"]                          ->  前 1 位变为 ["a"]，返回 1\n输入：["a", "b" x 12]                ->  前 4 位变为 ["a", "b", "1", "2"]，返回 4',
+    hint: "读写双指针（fast 读、slow 写）：外层 while fast < len(chars)，内层 while 滑完连续相同字符算出 count = fast - start。先无条件写字母并 slow += 1；若 count > 1 再逐位写入 str(count)。",
+    pitfalls: [
+      "不管 count 是 1 还是 > 1，都要先无条件执行 chars[slow] = ch 和 slow += 1，千万别把写字母放进 else 里！",
+      "每次往 chars[slow] 写完一个字符，都要立刻 slow += 1。",
+      "次数 >= 10 时不能直接塞两位数字符串，必须 for digit in str(count): 逐位写入。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(1)",
+    starter: `def compress(chars: list[str]) -> int:
+    # 原地修改 chars 并返回新长度
+    pass
+`,
+    code: `def compress(chars: list[str]) -> int:
+    fast, slow = 0, 0
+    while fast < len(chars):
+        start = fast
+        ch = chars[fast]
+        while fast < len(chars) and chars[fast] == ch:
+            fast += 1
+        count = fast - start
+
+        # 1. 无条件先写入字符本身
+        chars[slow] = ch
+        slow += 1
+
+        # 2. 次数 > 1 时，逐位写入数字字符
+        if count > 1:
+            for digit in str(count):
+                chars[slow] = digit
+                slow += 1
+    return slow`,
+    testCode: `
+def run_tests(ns):
+    if "compress" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 compress(chars)", "actual": "未找到函数", "error": "请不要修改函数名 compress"}]
+    fn = ns["compress"]
+    cases = [
+        (["a", "a", "b", "b"], 4, ["a", "2", "b", "2"]),
+        (["a"], 1, ["a"]),
+        (["a"] + ["b"] * 12, 4, ["a", "b", "1", "2"]),
+        (["a", "a", "b", "b", "c", "c", "c"], 6, ["a", "2", "b", "2", "c", "3"]),
+    ]
+    results = []
+    for idx, (raw, exp_len, exp_prefix) in enumerate(cases, 1):
+        try:
+            chars = raw.copy()
+            got_len = fn(chars)
+            got_prefix = chars[:got_len] if isinstance(got_len, int) else None
+            ok = (got_len == exp_len and got_prefix == exp_prefix)
+            results.append({
+                "name": f"用例 {idx}",
+                "passed": ok,
+                "input": f"chars = {raw}",
+                "expected": f"长度 {exp_len}, 前缀 {exp_prefix}",
+                "actual": f"长度 {got_len}, 前缀 {got_prefix}",
+                "error": None
+            })
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"chars = {raw}", "expected": f"长度 {exp_len}, 前缀 {exp_prefix}", "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  }
+  // <!-- APPEND_NEW_PROBLEMS_HERE -->
+];

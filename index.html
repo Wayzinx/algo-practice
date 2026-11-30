@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python 算法刷题 &amp; 每日复习工作台</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/material-darker.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-icon">📘</span>
+        <span class="brand-title">Python 算法每日复习本</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="workbench">💻 在线写题 &amp; 复习</button>
+        <button class="nav-tab" data-view="overview">📋 题目总览 &amp; 打卡</button>
+        <button class="nav-tab" data-view="cheatsheet">🧰 Python 速查表</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <span id="pyStatusBadge" class="py-status loading" title="基于 Pyodide 在浏览器本地运行真实 Python">
+        <span class="dot"></span>
+        <span id="pyStatusText">Python 环境加载中...</span>
+      </span>
+      <span class="today-pill" id="todayPill">今日 0/0</span>
+      <button id="themeBtn" class="icon-btn" title="切换日间/夜间模式">🌙</button>
+    </div>
+  </header>
+
+  <!-- 视图 1：在线写题 & 复习工作台 -->
+  <section id="workbenchView" class="view-section active">
+    <div class="workbench">
+      <!-- 左侧题目列表栏 -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <input id="sidebarSearch" class="search-input" type="text" placeholder="搜索题目 / 专题..." />
+          <div class="sidebar-filters" id="sidebarFilters"></div>
+        </div>
+        <div class="sidebar-list" id="sidebarList"></div>
+      </aside>
+
+      <!-- 中间题目说明 & 复习笔记 -->
+      <div class="problem-pane">
+        <div class="pane-scroll" id="problemDetail"></div>
+      </div>
+
+      <!-- 右侧真实 Python 编辑器 + 测试运行控制台 -->
+      <div class="editor-pane">
+        <div class="editor-toolbar">
+          <div class="editor-toolbar-left">
+            <span class="lang-badge">Python 3</span>
+            <span id="saveStatus" class="save-status">已自动保存</span>
+          </div>
+          <div class="editor-toolbar-right">
+            <button id="resetCodeBtn" class="btn-ghost" title="恢复初始函数模板">↺ 重置</button>
+            <button id="runScratchBtn" class="btn-secondary" title="仅执行编辑器代码并查看 print 输出">▶ 仅运行</button>
+            <button id="runTestBtn" class="btn-primary" title="运行全部测试用例 (⌘/Ctrl + Enter)">▶ 运行测试</button>
+          </div>
+        </div>
+
+        <div class="editor-container" id="editorHost">
+          <textarea id="fallbackEditor" class="fallback-editor" spellcheck="false"></textarea>
+        </div>
+
+        <div class="console-pane">
+          <div class="console-header">
+            <span class="console-title">🧪 测试结果 &amp; 输出</span>
+            <span id="consoleSummary" class="console-summary">按 ⌘/Ctrl + Enter 或点击「运行测试」</span>
+          </div>
+          <div class="console-body" id="consoleBody">
+            <div class="console-placeholder">
+              写完代码后点击右上角 <strong>▶ 运行测试</strong>，浏览器会自动用真实的 Python 3 运行全部测试用例并给出逐条反馈；全部通过会自动帮你打卡今日复习！
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图 2：题目总览 & 每日打卡进度 -->
+  <section id="overviewView" class="view-section">
+    <div class="page-container">
+      <div class="stats-card">
+        <div class="stats-top">
+          <div class="stats-pills">
+            <span class="stat-item"><strong id="ovTodayCount">0</strong> / <span id="ovTotalCount">0</span> 今日已复习</span>
+            <span class="stat-item"><strong id="ovPassedCount">0</strong> 已通过测试</span>
+            <span class="stat-item"><strong id="ovMasteredCount">0</strong> 已熟练</span>
+            <span class="stat-item"><strong id="ovLearningCount">0</strong> 仍需巩固</span>
+          </div>
+          <div class="stats-actions">
+            <span id="ovDateLabel" class="muted-text"></span>
+            <button id="exportBtn" class="btn-ghost">⬇ 导出进度</button>
+            <button id="importBtn" class="btn-ghost">⬆ 导入进度</button>
+            <input id="importFileInput" type="file" accept="application/json" style="display:none" />
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="ovProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="overview-toolbar">
+        <div class="filter-row" id="ovTopicFilters"></div>
+        <div class="filter-row">
+          <button id="ovOnlyUnreviewedBtn" class="btn-ghost">🎯 只看今日未复习</button>
+          <input id="ovSearchInput" class="search-input" type="text" placeholder="搜索题名 / 踩坑点..." />
+        </div>
+      </div>
+
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </section>
+
+  <!-- 视图 3：Python 数据结构 & 踩坑速查表 -->
+  <section id="cheatsheetView" class="view-section">
+    <div class="page-container">
+      <div class="card">
+        <h2>一、核心内置数据结构对照表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>类型</th>
+                <th>空对象写法</th>
+                <th>添加元素</th>
+                <th>删除元素</th>
+                <th><code class="inline">in</code> 查找耗时</th>
+                <th>典型刷题用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>list</strong>（列表）</td>
+                <td><code class="inline">[]</code></td>
+                <td><code class="inline">.append(x)</code></td>
+                <td><code class="inline">.pop()</code> 尾删 / <code class="inline">.pop(i)</code></td>
+                <td>O(n) 慢</td>
+                <td>按顺序存结果；当<strong>栈</strong>用（后进先出）</td>
+              </tr>
+              <tr>
+                <td><strong>set</strong>（集合）</td>
+                <td><code class="inline">set()</code> ⚠️别写 <code class="inline">{}</code></td>
+                <td><code class="inline">.add(x)</code></td>
+                <td><code class="inline">.remove(x)</code> / <code class="inline">.discard(x)</code></td>
+                <td><strong>O(1) 秒查</strong></td>
+                <td>去重；判断“之前见没见过”</td>
+              </tr>
+              <tr>
+                <td><strong>dict</strong>（字典）</td>
+                <td><code class="inline">{}</code> 或 <code class="inline">dict()</code></td>
+                <td><code class="inline">d[k] = v</code></td>
+                <td><code class="inline">d.pop(k)</code> / <code class="inline">del d[k]</code></td>
+                <td><strong>O(1) 秒查 key</strong></td>
+                <td>计数、记录下标、按特征分组</td>
+              </tr>
+              <tr>
+                <td><strong>tuple</strong>（元组）</td>
+                <td><code class="inline">()</code></td>
+                <td>不可变</td>
+                <td>不可变</td>
+                <td>O(n)</td>
+                <td>不可修改；可当 <code class="inline">dict</code> 的 key 或放入 <code class="inline">set</code></td>
+              </tr>
+              <tr>
+                <td><strong>deque</strong>（双端队列）</td>
+                <td><code class="inline">deque()</code></td>
+                <td><code class="inline">.append(x)</code></td>
+                <td><code class="inline">.popleft()</code> 队头出</td>
+                <td>O(n)</td>
+                <td>做<strong>队列 / BFS 层序遍历</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>二、collections 三件套（免写繁琐 if）</h2>
+        <div class="code-wrap">
+          <pre id="collectionsCode"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>三、我亲身踩坑总结的「黄金铁律」</h2>
+        <div class="rule-grid">
+          <div class="rule-item">
+            <strong>1. 双指针永远是下标，不是值</strong>
+            写 <code class="inline">slow = 0</code>，绝对不要写 <code class="inline">slow = nums[0]</code>；取值/修改永远写 <code class="inline">nums[slow]</code>。
+          </div>
+          <div class="rule-item">
+            <strong>2. 别用内置名字当变量名</strong>
+            避开 <code class="inline">len</code>、<code class="inline">list</code>、<code class="inline">dict</code>、<code class="inline">set</code>、<code class="inline">str</code>、<code class="inline">sum</code>、<code class="inline">min</code>、<code class="inline">max</code>（改写 <code class="inline">length = len(word)</code>）。
+          </div>
+          <div class="rule-item">
+            <strong>3. 字典查找类题：先查后存</strong>
+            像两数之和，先判断 <code class="inline">target - num in seen</code>，没找到再 <code class="inline">seen[num] = i</code>，防止自己匹配自己。
+          </div>
+          <div class="rule-item">
+            <strong>4. 循环标记位注意缩进层级</strong>
+            像冒泡的 <code class="inline">swap = False</code> 放外层循环开头，<code class="inline">if not swap: break</code> 缩进和内层 <code class="inline">for j</code> 对齐。
+          </div>
+          <div class="rule-item">
+            <strong>5. 读写双指针：每次写入都要推进写指针</strong>
+            像压缩字符串，无条件先写字母并 <code class="inline">slow += 1</code>，再判断 <code class="inline">if count &gt; 1</code> 逐位写入数字。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三方脚本（CodeMirror 5 + Pyodide） -->
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+
+  <!-- 题库与主程序 -->
+  <script src="./problems.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
