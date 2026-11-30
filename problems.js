@@ -344,6 +344,179 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"chars = {raw}", "expected": f"长度 {exp_len}, 前缀 {exp_prefix}", "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
+  },
+  {
+    id: "p07-valid-parentheses",
+    num: "07",
+    title: "有效的括号（LeetCode 20）",
+    topic: "栈",
+    difficulty: "简单",
+    batch: "练习 03",
+    status: "new",
+    dateAdded: "2026-11-30",
+    description: "给定一个只包括 '('、')'、'{'、'}'、'['、']' 的字符串 s，判断字符串是否有效（左括号必须用相同类型的右括号闭合，且以正确顺序闭合）。",
+    example: '输入：s = "()[]{}"  ->  输出：True\n输入：s = "(]"      ->  输出：False\n输入：s = "{[]}"    ->  输出：True',
+    hint: "用 list 当栈（stack = []）+ 字典存右括号到左括号的映射 pairs = {')': '(', ']': '[', '}': '{'}。遇到左括号就 stack.append(ch)；遇到右括号就检查栈顶是不是对应的左括号，匹配就 stack.pop()，不匹配或栈空就返回 False。",
+    pitfalls: [
+      "遇到右括号准备看栈顶或 stack.pop() 之前，一定要先判断 if not stack:（否则输入 \"]\" 会报 IndexError）。",
+      "遍历结束后不能直接 return True！必须 return len(stack) == 0（或 return not stack），防止输入 \"[\" 这种只进没出的左括号被误判成 True。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(n)",
+    starter: `def is_valid(s: str) -> bool:
+    # 提示：用 list 当栈（.append / .pop），用 dict 存左右括号配对
+    pass
+`,
+    code: `def is_valid(s: str) -> bool:
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch in pairs:
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+        else:
+            stack.append(ch)
+    return len(stack) == 0`,
+    testCode: `
+def run_tests(ns):
+    if "is_valid" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 is_valid(s)", "actual": "未找到函数", "error": "请不要修改函数名 is_valid"}]
+    fn = ns["is_valid"]
+    cases = [
+        ("()", True),
+        ("()[]{}", True),
+        ("(]", False),
+        ("([)]", False),
+        ("{[]}", True),
+        ("[", False),
+        ("]", False),
+    ]
+    results = []
+    for idx, (s, exp) in enumerate(cases, 1):
+        try:
+            got = fn(s)
+            ok = (got is exp) or (got == exp and isinstance(got, bool))
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"s = {s!r}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"s = {s!r}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p08-group-anagrams",
+    num: "08",
+    title: "字母异位词分组（LeetCode 49）",
+    topic: "哈希表",
+    difficulty: "中等",
+    batch: "练习 03",
+    status: "new",
+    dateAdded: "2026-11-30",
+    description: "给你一个字符串数组 strs，请把「字母异位词」（字母完全相同但排列顺序不同的单词，如 eat 和 tea）组合在一起，按任意顺序返回分组列表。",
+    example: '输入：strs = ["eat", "tea", "tan", "ate", "nat", "bat"]\n输出：[["bat"], ["nat", "tan"], ["ate", "eat", "tea"]]',
+    hint: "互为字母异位词的单词，把字母排序后一定完全一样！用 defaultdict(list) 分组，把 tuple(sorted(word))（或 \"\".join(sorted(word))）作为 key，最后返回 list(groups.values())。",
+    pitfalls: [
+      "sorted(word) 返回的是 list（如 ['a', 'e', 't']），list 不能当字典的 key（会报 TypeError: unhashable type: 'list'），必须转成不可变的 tuple(sorted(word)) 或拼成字符串 \"\".join(sorted(word))！",
+      "题目要求返回 list[list[str]]，别忘了把 groups.values() 外面包一层 list(...)：return list(groups.values())。"
+    ],
+    timeComplexity: "O(n * k log k)（k 为单词平均长度）",
+    spaceComplexity: "O(n * k)",
+    starter: `from collections import defaultdict
+
+def group_anagrams(strs: list[str]) -> list[list[str]]:
+    # 提示：互为异位词的单词 sorted(word) 相同，注意 list 不能直接当 dict 的 key！
+    pass
+`,
+    code: `from collections import defaultdict
+
+def group_anagrams(strs: list[str]) -> list[list[str]]:
+    groups = defaultdict(list)
+    for word in strs:
+        key = tuple(sorted(word))
+        groups[key].append(word)
+    return list(groups.values())`,
+    testCode: `
+def run_tests(ns):
+    if "group_anagrams" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 group_anagrams(strs)", "actual": "未找到函数", "error": "请不要修改函数名 group_anagrams"}]
+    fn = ns["group_anagrams"]
+    cases = [
+        (["eat", "tea", "tan", "ate", "nat", "bat"], [["bat"], ["nat", "tan"], ["ate", "eat", "tea"]]),
+        ([""], [[""]]),
+        (["a"], [["a"]]),
+        (["ab", "ba", "abc"], [["ab", "ba"], ["abc"]]),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy())
+            if not isinstance(got, list) or not all(isinstance(g, list) for g in got):
+                results.append({"name": f"用例 {idx}", "passed": False, "input": f"strs = {raw}", "expected": repr(exp), "actual": repr(got), "error": "返回值需要是列表套列表（如 list(groups.values())）"})
+                continue
+            ok = sorted(sorted(g) for g in got) == sorted(sorted(g) for g in exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"strs = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"strs = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p09-longest-substring",
+    num: "09",
+    title: "无重复字符的最长子串（LeetCode 3）",
+    topic: "滑动窗口",
+    difficulty: "中等",
+    batch: "练习 03",
+    status: "new",
+    dateAdded: "2026-11-30",
+    description: "给定一个字符串 s，请你找出其中不含有重复字符的「最长连续子串」的长度（面试最高频中等题）。",
+    example: '输入：s = "abcabcbb"  ->  输出：3（最长无重复子串为 "abc"）\n输入：s = "bbbbb"     ->  输出：1（"b"）\n输入：s = "pwwkew"    ->  输出：3（"wke"）',
+    hint: "滑动窗口（双指针 left/right + 集合 window = set()）：right 每次右移一格；只要 s[right] 已经在 window 里，就用 while 不断 window.remove(s[left]) 且 left += 1 收缩左边界；然后 window.add(s[right])，更新 ans = max(ans, right - left + 1)。",
+    pitfalls: [
+      "收缩左边界要用 while（不是 if），因为要把重复字符之前的所有字符都从窗口左侧移除，比如 \"dvdf\" 遇到第二个 d 时。",
+      "窗口当前长度是 right - left + 1（两端都是闭区间，别忘了 + 1！）。",
+      "别清空整个 set 重来，只能从左边一格一格 window.remove(s[left])。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(min(n, 字符集大小))",
+    starter: `def length_of_longest_substring(s: str) -> int:
+    # 提示：双指针 left / right + window = set()（.add / .remove）
+    pass
+`,
+    code: `def length_of_longest_substring(s: str) -> int:
+    window = set()
+    left = 0
+    ans = 0
+    for right in range(len(s)):
+        while s[right] in window:
+            window.remove(s[left])
+            left += 1
+        window.add(s[right])
+        ans = max(ans, right - left + 1)
+    return ans`,
+    testCode: `
+def run_tests(ns):
+    if "length_of_longest_substring" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 length_of_longest_substring(s)", "actual": "未找到函数", "error": "请不要修改函数名 length_of_longest_substring"}]
+    fn = ns["length_of_longest_substring"]
+    cases = [
+        ("abcabcbb", 3),
+        ("bbbbb", 1),
+        ("pwwkew", 3),
+        ("", 0),
+        (" ", 1),
+        ("dvdf", 3),
+    ]
+    results = []
+    for idx, (s, exp) in enumerate(cases, 1):
+        try:
+            got = fn(s)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"s = {s!r}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"s = {s!r}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
   }
   // <!-- APPEND_NEW_PROBLEMS_HERE -->
 ];
