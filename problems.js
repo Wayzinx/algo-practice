@@ -723,6 +723,139 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"height = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
+  },
+  {
+    id: "p13-valid-palindrome",
+    num: "13",
+    title: "验证回文串（LeetCode 125）",
+    topic: "双指针",
+    difficulty: "简单",
+    batch: "练习 05",
+    status: "new",
+    dateAdded: "2026-12-01",
+    description: "如果在将所有大写字符转换为小写字符、并移除所有非字母数字字符之后，字符串正着读和反着读都一样，则认为是回文串。给你一个字符串 s，判断它是不是回文串（例如 \"i'm mi\" 过滤后是 \"immi\"，返回 True）。",
+    example: "输入：s = \"i'm mi\"                           ->  输出：True（过滤后为 \"immi\"）\n输入：s = \"A man, a plan, a canal: Panama\"   ->  输出：True\n输入：s = \"race a car\"                       ->  输出：False",
+    hint: "对撞双指针：left = 0 从头往右走，right = len(s) - 1 从尾往左走。遇到非字母数字字符（not s[left].isalnum()）就跳过；两边都停在有效字符后，比较 s[left].lower() == s[right].lower()，不等直接返回 False。",
+    pitfalls: [
+      "不要在未清洗的原串上直接用「中心扩散」！因为标点在左右分布可能不对称（如 \"a,,,ba\"），原串物理中点 ≠ 有效字符的真正中点；原地判断必须用两端向中间收缩的双指针，或者先过滤清洗再判断。",
+      "内层跳过标点/空格的 while 循环里，一定要带上 left < right 条件，防止全是标点（如 \",,,\"）时下标越界报 IndexError。",
+      "比较前别忘了 .lower() 统一大小写；判断字母或数字用 .isalnum()（不要用 .isalpha()，否则像 \"0P\" 这种带数字的用例会出错）。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(1)（先过滤清洗则为 O(n)）",
+    starter: `def is_palindrome(s: str) -> bool:
+    # 提示：对撞双指针 left = 0, right = len(s) - 1，跳过非字母数字字符并忽略大小写
+    pass
+`,
+    code: `def is_palindrome(s: str) -> bool:
+    # 写法 1：对撞双指针（O(1) 额外空间，推荐）
+    left, right = 0, len(s) - 1
+    while left < right:
+        while left < right and not s[left].isalnum():
+            left += 1
+        while left < right and not s[right].isalnum():
+            right -= 1
+        if s[left].lower() != s[right].lower():
+            return False
+        left += 1
+        right -= 1
+    return True
+
+# 写法 2：先过滤清洗再反转对比（O(n) 空间，最简洁）
+def is_palindrome_v2(s: str) -> bool:
+    cleaned = [c.lower() for c in s if c.isalnum()]
+    return cleaned == cleaned[::-1]`,
+    testCode: `
+def run_tests(ns):
+    if "is_palindrome" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 is_palindrome(s)", "actual": "未找到函数", "error": "请不要修改函数名 is_palindrome"}]
+    fn = ns["is_palindrome"]
+    cases = [
+        ("i'm mi", True),
+        ("A man, a plan, a canal: Panama", True),
+        ("race a car", False),
+        ("a,,,ba", True),
+        (" ", True),
+        ("0P", False),
+        ("", True),
+    ]
+    results = []
+    for idx, (s, exp) in enumerate(cases, 1):
+        try:
+            got = fn(s)
+            ok = (got is exp) or (got == exp and isinstance(got, bool))
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"s = {s!r}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"s = {s!r}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p14-longest-palindromic-substring",
+    num: "14",
+    title: "最长回文子串（LeetCode 5）",
+    topic: "双指针",
+    difficulty: "中等",
+    batch: "练习 05",
+    status: "new",
+    dateAdded: "2026-12-01",
+    description: "给你一个字符串 s，找到 s 中最长的回文子串（连续子串）。如果存在多个长度相同的最长回文子串，返回任意一个即可（面试超高频中等题）。",
+    example: '输入：s = "babad"  ->  输出："bab"（"aba" 同样有效）\n输入：s = "cbbd"   ->  输出："bb"\n输入：s = "a"      ->  输出："a"',
+    hint: "中心扩散法：遍历每个下标 i 作为回文中心，分别尝试奇数长度中心 expand(i, i) 和偶数长度中心 expand(i, i + 1)。在 expand(l, r) 中只要不越界且 s[l] == s[r] 就向两边扩散（l -= 1, r += 1），最后返回 s[l + 1 : r] 并不断更新最长答案。",
+    pitfalls: [
+      "回文中心分奇偶两种情况：奇数长度以单字符为中心 expand(i, i)（如 \"aba\"），偶数长度以相邻两字符为中心 expand(i, i + 1)（如 \"abba\"），两种都要尝试！",
+      "while 循环停下来时，l 和 r 已经各自多往外走了一步（此时要么越界，要么 s[l] != s[r]），所以真正有效的闭区间是 [l + 1, r - 1]，Python 切片要写 s[l + 1 : r]（别写成 s[l : r + 1]）。",
+      "辅助函数 def expand(l, r) 要先定义再调用，奇偶分支算完后都要参与更新答案并返回。"
+    ],
+    timeComplexity: "O(n²)",
+    spaceComplexity: "O(n)（切片产生子串；只记起止下标可做到 O(1)）",
+    starter: `def longest_palindrome(s: str) -> str:
+    # 提示：中心扩散法，对每个 i 分别尝试奇数中心 (i, i) 和偶数中心 (i, i + 1)
+    pass
+`,
+    code: `def longest_palindrome(s: str) -> str:
+    def expand(l: int, r: int) -> str:
+        while l >= 0 and r < len(s) and s[l] == s[r]:
+            l -= 1
+            r += 1
+        # 循环停下时 l 和 r 各多迈了一步，有效区间是 [l + 1, r - 1]
+        return s[l + 1 : r]
+
+    ans = ""
+    for i in range(len(s)):
+        # 奇数长度（单中心）和偶数长度（双中心）都要尝试
+        odd = expand(i, i)
+        even = expand(i, i + 1)
+        if len(odd) > len(ans):
+            ans = odd
+        if len(even) > len(ans):
+            ans = even
+    return ans`,
+    testCode: `
+def run_tests(ns):
+    if "longest_palindrome" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 longest_palindrome(s)", "actual": "未找到函数", "error": "请不要修改函数名 longest_palindrome"}]
+    fn = ns["longest_palindrome"]
+    cases = [
+        ("babad", ["bab", "aba"]),
+        ("cbbd", ["bb"]),
+        ("a", ["a"]),
+        ("ac", ["a", "c"]),
+        ("racecar", ["racecar"]),
+        ("aaaa", ["aaaa"]),
+        ("", [""]),
+    ]
+    results = []
+    for idx, (s, valid_list) in enumerate(cases, 1):
+        exp_str = " 或 ".join(repr(v) for v in valid_list)
+        try:
+            got = fn(s)
+            ok = isinstance(got, str) and (got in valid_list)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"s = {s!r}", "expected": exp_str, "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"s = {s!r}", "expected": exp_str, "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
   }
   // <!-- APPEND_NEW_PROBLEMS_HERE -->
 ];
