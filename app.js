@@ -129,10 +129,72 @@ def _run_user_submission(user_code, test_code, mode="test"):
         count: 0,
         passedEver: false,
         mastery: "ok",
-        code: ""
+        code: "",
+        codeDate: "",
+        lastPassedCode: ""
       };
     }
     return state.records[id];
+  }
+
+  function isStarterLike(prob, code) {
+    return !code || !code.trim() || code.trim() === prob.starter.trim();
+  }
+
+  // 每天打开自动重置「之前做过的题」的编辑器代码（保留打卡统计、熟练度和上次通过代码备份）
+  function runDailyAutoResetIfNeeded() {
+    if (state.autoDailyReset === false) return 0;
+    const today = getTodayStr();
+    if (state.lastDailyResetDate === today) return 0;
+
+    let resetCount = 0;
+    for (const prob of PROBLEMS) {
+      const rec = state.records[prob.id];
+      if (!rec || isStarterLike(prob, rec.code)) continue;
+      const doneBeforeToday =
+        (rec.passedEver || (rec.lastReviewed && rec.lastReviewed !== today)) &&
+        rec.lastReviewed !== today &&
+        rec.codeDate !== today;
+
+      if (doneBeforeToday) {
+        if (rec.passedEver && !rec.lastPassedCode) {
+          rec.lastPassedCode = rec.code;
+        }
+        rec.code = "";
+        rec.codeDate = today;
+        resetCount++;
+      }
+    }
+
+    state.lastDailyResetDate = today;
+    saveState();
+    return resetCount;
+  }
+
+  function resetAllEditorsNow() {
+    const today = getTodayStr();
+    let count = 0;
+    for (const prob of PROBLEMS) {
+      const rec = state.records[prob.id];
+      if (!rec || isStarterLike(prob, rec.code)) continue;
+      if (rec.passedEver && !rec.lastPassedCode) {
+        rec.lastPassedCode = rec.code;
+      }
+      rec.code = "";
+      rec.codeDate = today;
+      count++;
+    }
+    state.lastDailyResetDate = today;
+    saveState();
+    return count;
+  }
+
+  function renderAutoResetToggle() {
+    const btn = document.getElementById("autoResetToggleBtn");
+    if (!btn) return;
+    const enabled = state.autoDailyReset !== false;
+    btn.classList.toggle("active", enabled);
+    btn.textContent = enabled ? "🔄 每日重置: 开" : "🔄 每日重置: 关";
   }
 
   function isReviewedToday(id) {
@@ -279,6 +341,8 @@ def _run_user_submission(user_code, test_code, mode="test"):
     if (res.ok) {
       const rec = getRecord(prob.id);
       rec.passedEver = true;
+      rec.lastPassedCode = getEditorValue();
+      rec.codeDate = getTodayStr();
       let autoCheckedMsg = "";
       if (rec.lastReviewed !== getTodayStr()) {
         rec.lastReviewed = getTodayStr();
@@ -385,7 +449,9 @@ def _run_user_submission(user_code, test_code, mode="test"):
   function onCodeEdited(val) {
     const prob = getActiveProblem();
     if (!prob) return;
-    getRecord(prob.id).code = val;
+    const rec = getRecord(prob.id);
+    rec.code = val;
+    rec.codeDate = getTodayStr();
     const status = document.getElementById("saveStatus");
     status.textContent = "保存中...";
     clearTimeout(saveTimer);
@@ -556,6 +622,7 @@ def _run_user_submission(user_code, test_code, mode="test"):
           <div class="code-actions">
             <button id="copyRefBtn" class="btn-ghost">📋 复制参考代码</button>
             <button id="loadRefBtn" class="btn-ghost">➡️ 填入编辑器运行</button>
+            ${rec.lastPassedCode ? `<button id="loadPrevPassBtn" class="btn-ghost">📜 恢复我上次通过的代码</button>` : ""}
           </div>
         </div>
       </div>
@@ -592,6 +659,17 @@ def _run_user_submission(user_code, test_code, mode="test"):
       setEditorValue(p.code + "\n");
       onCodeEdited(p.code + "\n");
     });
+
+    const loadPrevBtn = document.getElementById("loadPrevPassBtn");
+    if (loadPrevBtn) {
+      loadPrevBtn.addEventListener("click", () => {
+        const saved = getRecord(p.id).lastPassedCode;
+        if (saved) {
+          setEditorValue(saved);
+          onCodeEdited(saved);
+        }
+      });
+    }
   }
 
   function toggleReviewToday(id) {
@@ -751,11 +829,27 @@ def _run_user_submission(user_code, test_code, mode="test"):
 
   document.getElementById("runTestBtn").addEventListener("click", () => executeCode("test"));
   document.getElementById("runScratchBtn").addEventListener("click", () => executeCode("run"));
+  document.getElementById("autoResetToggleBtn").addEventListener("click", () => {
+    state.autoDailyReset = state.autoDailyReset === false ? true : false;
+    saveState();
+    renderAutoResetToggle();
+  });
+
   document.getElementById("resetCodeBtn").addEventListener("click", () => {
     const prob = getActiveProblem();
     if (!prob) return;
     setEditorValue(prob.starter);
     onCodeEdited(prob.starter);
+  });
+
+  document.getElementById("resetAllEditorsBtn").addEventListener("click", () => {
+    if (!confirm("确认将所有题目的编辑器恢复为初始空模板吗？\n（你的累计复习次数、熟练度、今日打卡和上次通过代码备份都会保留）")) {
+      return;
+    }
+    const cleared = resetAllEditorsNow();
+    if (activeProblemId) selectProblem(activeProblemId);
+    renderOverview();
+    alert(cleared > 0 ? `已将 ${cleared} 道题的编辑器重置为空模板，可以重新开始盲写了！` : "所有题目当前已经是初始模板啦。");
   });
 
   document.getElementById("ovOnlyUnreviewedBtn").addEventListener("click", (e) => {
@@ -820,15 +914,40 @@ def _run_user_submission(user_code, test_code, mode="test"):
     e.target.value = "";
   });
 
-  // 初始化页面
+  // 初始化页面（先执行每日自动重置）
+  const autoResetCount = runDailyAutoResetIfNeeded();
   document.getElementById("collectionsCode").innerHTML = highlightPython(COLLECTIONS_SNIPPET);
   applyTheme(state.theme || "light");
+  renderAutoResetToggle();
   initEditor();
   renderTopTodayPill();
   if (activeProblemId) {
     selectProblem(activeProblemId);
   }
   renderOverview();
+
+  if (autoResetCount > 0) {
+    document.getElementById("consoleBody").innerHTML = `
+      <div class="result-banner info">
+        🌅 新的一天！已自动将 ${autoResetCount} 道之前做过的题重置为空模板，可以直接重新盲写复习啦（累计复习次数与熟练度均已保留）。
+      </div>
+    `;
+  }
+
+  // 页面跨天保持打开时，切回标签页自动检测日期变化并触发每日重置
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    const count = runDailyAutoResetIfNeeded();
+    refreshAllMetaViews();
+    if (count > 0 && activeProblemId) {
+      selectProblem(activeProblemId);
+      document.getElementById("consoleBody").innerHTML = `
+        <div class="result-banner info">
+          🌅 新的一天！已自动将 ${count} 道之前做过的题重置为空模板，可以直接重新盲写复习啦。
+        </div>
+      `;
+    }
+  });
 
   // 后台静默预热 Pyodide（打开页面后自动加载，点运行时基本秒开）
   ensurePyodide().catch(() => {});

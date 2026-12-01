@@ -6,7 +6,7 @@
   <title>Python 算法刷题 &amp; 每日复习工作台</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/material-darker.min.css" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261201b" />
 </head>
 <body>
   <!-- 顶部导航栏 -->
@@ -58,7 +58,8 @@
             <span id="saveStatus" class="save-status">已自动保存</span>
           </div>
           <div class="editor-toolbar-right">
-            <button id="resetCodeBtn" class="btn-ghost" title="恢复初始函数模板">↺ 重置</button>
+            <button id="autoResetToggleBtn" class="btn-ghost active" title="开启后，每天首次打开会自动把之前做过的题重置为空模板（保留复习次数和熟练度）">🔄 每日重置: 开</button>
+            <button id="resetCodeBtn" class="btn-ghost" title="恢复当前题目的初始函数模板">↺ 重置本题</button>
             <button id="runScratchBtn" class="btn-secondary" title="仅执行编辑器代码并查看 print 输出">▶ 仅运行</button>
             <button id="runTestBtn" class="btn-primary" title="运行全部测试用例 (⌘/Ctrl + Enter)">▶ 运行测试</button>
           </div>
@@ -96,6 +97,7 @@
           </div>
           <div class="stats-actions">
             <span id="ovDateLabel" class="muted-text"></span>
+            <button id="resetAllEditorsBtn" class="btn-ghost" title="将所有题目代码恢复为初始模板（不清空复习次数与打卡记录）">🧹 重置全部编辑器</button>
             <button id="exportBtn" class="btn-ghost">⬇ 导出进度</button>
             <button id="importBtn" class="btn-ghost">⬆ 导入进度</button>
             <input id="importFileInput" type="file" accept="application/json" style="display:none" />
@@ -225,6 +227,6 @@
 
   <!-- 题库与主程序 -->
   <script src="./problems.js?v=20261201"></script>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=20261201b"></script>
 </body>
 </html>
