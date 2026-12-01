@@ -352,7 +352,7 @@ def run_tests(ns):
     topic: "栈",
     difficulty: "简单",
     batch: "练习 03",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-11-30",
     description: "给定一个只包括 '('、')'、'{'、'}'、'['、']' 的字符串 s，判断字符串是否有效（左括号必须用相同类型的右括号闭合，且以正确顺序闭合）。",
     example: '输入：s = "()[]{}"  ->  输出：True\n输入：s = "(]"      ->  输出：False\n输入：s = "{[]}"    ->  输出：True',
@@ -410,7 +410,7 @@ def run_tests(ns):
     topic: "哈希表",
     difficulty: "中等",
     batch: "练习 03",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-11-30",
     description: "给你一个字符串数组 strs，请把「字母异位词」（字母完全相同但排列顺序不同的单词，如 eat 和 tea）组合在一起，按任意顺序返回分组列表。",
     example: '输入：strs = ["eat", "tea", "tan", "ate", "nat", "bat"]\n输出：[["bat"], ["nat", "tan"], ["ate", "eat", "tea"]]',
@@ -467,7 +467,7 @@ def run_tests(ns):
     topic: "滑动窗口",
     difficulty: "中等",
     batch: "练习 03",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-11-30",
     description: "给定一个字符串 s，请你找出其中不含有重复字符的「最长连续子串」的长度（面试最高频中等题）。",
     example: '输入：s = "abcabcbb"  ->  输出：3（最长无重复子串为 "abc"）\n输入：s = "bbbbb"     ->  输出：1（"b"）\n输入：s = "pwwkew"    ->  输出：3（"wke"）',
@@ -515,6 +515,212 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": ok, "input": f"s = {s!r}", "expected": repr(exp), "actual": repr(got), "error": None})
         except Exception as e:
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"s = {s!r}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p10-binary-search",
+    num: "10",
+    title: "二分查找（LeetCode 704）",
+    topic: "二分查找",
+    difficulty: "简单",
+    batch: "练习 04",
+    status: "new",
+    dateAdded: "2026-12-01",
+    description: "给你一个升序排列的整数列表 nums 和目标值 target，请用二分查找在 O(log n) 时间内找到 target 并返回其下标；如果不存在，返回 -1。",
+    example: "输入：nums = [-1, 0, 3, 5, 9, 12], target = 9  ->  输出：4\n输入：nums = [-1, 0, 3, 5, 9, 12], target = 2  ->  输出：-1",
+    hint: "左右闭区间 [left, right]：初始化 left = 0, right = len(nums) - 1；循环条件 while left <= right:，每次算中点 mid = (left + right) // 2，根据 nums[mid] 与 target 的大小关系收缩 left = mid + 1 或 right = mid - 1。",
+    pitfalls: [
+      "循环条件必须是 while left <= right:（带等号！否则像 nums = [5], target = 5 时 left == right == 0 进不去循环）。",
+      "缩区间必须是 left = mid + 1 和 right = mid - 1，千万别漏写 +1 / -1，否则找不到目标时会死循环！",
+      "算中点必须用整除 //（(left + right) // 2），Python 里单斜杠 / 会得到小数，不能当列表下标。"
+    ],
+    timeComplexity: "O(log n)",
+    spaceComplexity: "O(1)",
+    starter: `def binary_search(nums: list[int], target: int) -> int:
+    # 提示：left = 0, right = len(nums) - 1，while left <= right:
+    pass
+`,
+    code: `def binary_search(nums: list[int], target: int) -> int:
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if nums[mid] == target:
+            return mid
+        elif nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`,
+    testCode: `
+def run_tests(ns):
+    if "binary_search" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 binary_search(nums, target)", "actual": "未找到函数", "error": "请不要修改函数名 binary_search"}]
+    fn = ns["binary_search"]
+    cases = [
+        ([-1, 0, 3, 5, 9, 12], 9, 4),
+        ([-1, 0, 3, 5, 9, 12], 2, -1),
+        ([5], 5, 0),
+        ([5], -5, -1),
+        ([], 1, -1),
+    ]
+    results = []
+    for idx, (raw, target, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy(), target)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p11-reverse-linked-list",
+    num: "11",
+    title: "反转链表（LeetCode 206）",
+    topic: "链表",
+    difficulty: "简单",
+    batch: "练习 04",
+    status: "new",
+    dateAdded: "2026-12-01",
+    description: "给你单链表的头节点 head，请你反转链表，并返回反转后的链表头节点（面试最经典链表入门题）。",
+    example: "输入：1 -> 2 -> 3 -> 4 -> 5  ->  输出：5 -> 4 -> 3 -> 2 -> 1\n输入：[]                     ->  输出：[]",
+    hint: "准备两个指针：prev = None，curr = head。while curr: 每次做固定 4 步：① 先存下家 nxt = curr.next；② 调转箭头 curr.next = prev；③ prev 往前走 prev = curr；④ curr 往前走 curr = nxt。循环结束后返回 prev。",
+    pitfalls: [
+      "改写 curr.next = prev 之前，必须先用 nxt = curr.next 存住后面的节点，否则链表直接断掉再也找不到了！",
+      "更新顺序不能反：先 prev = curr，再 curr = nxt。",
+      "最后返回的是 prev，不是 curr（因为循环停下来的时候 curr 已经是 None 了）。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(1)",
+    starter: `class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def reverse_list(head):
+    # 提示：prev = None, curr = head，记住每次循环固定 4 步
+    pass
+`,
+    code: `class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def reverse_list(head):
+    prev = None
+    curr = head
+    while curr:
+        nxt = curr.next   # 1. 先存住下一个节点
+        curr.next = prev  # 2. 反转当前节点的箭头
+        prev = curr       # 3. prev 往前挪一步
+        curr = nxt        # 4. curr 往前挪一步
+    return prev`,
+    testCode: `
+def run_tests(ns):
+    if "reverse_list" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 reverse_list(head)", "actual": "未找到函数", "error": "请不要修改函数名 reverse_list"}]
+    fn = ns["reverse_list"]
+    NodeCls = ns.get("ListNode")
+    if NodeCls is None:
+        class _FallbackNode:
+            def __init__(self, val=0, next=None):
+                self.val = val
+                self.next = next
+        NodeCls = _FallbackNode
+
+    def build_list(arr):
+        dummy = NodeCls(0)
+        cur = dummy
+        for v in arr:
+            cur.next = NodeCls(v)
+            cur = cur.next
+        return dummy.next
+
+    def to_list(node):
+        res = []
+        steps = 0
+        while node is not None:
+            steps += 1
+            if steps > 100:
+                raise ValueError("检测到链表成环（死循环）！检查是否正确更新了 curr.next 和 prev")
+            res.append(node.val)
+            node = node.next
+        return res
+
+    cases = [
+        ([1, 2, 3, 4, 5], [5, 4, 3, 2, 1]),
+        ([1, 2], [2, 1]),
+        ([1], [1]),
+        ([], []),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            head = build_list(raw)
+            got_head = fn(head)
+            got = to_list(got_head)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"head = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"head = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p12-container-with-most-water",
+    num: "12",
+    title: "盛最多水的容器（LeetCode 11）",
+    topic: "双指针",
+    difficulty: "中等",
+    batch: "练习 04",
+    status: "new",
+    dateAdded: "2026-12-01",
+    description: "给定一个整数数组 height，height[i] 表示第 i 根垂直柱子的高度。找出其中两根柱子，使它们与 x 轴构成的容器能装下最多的水，返回最大水量。",
+    example: "输入：height = [1, 8, 6, 2, 5, 4, 8, 3, 7]  ->  输出：49（第 1 根高度 8 与第 8 根高度 7，宽 7，7 * 7 = 49）\n输入：height = [1, 1]                       ->  输出：1",
+    hint: "对撞双指针：left = 0 放最左，right = len(height) - 1 放最右。当 left < right 时，算出当前水量 min(height[left], height[right]) * (right - left) 更新最大值，然后把「较矮的那一边」向中间移动一格。",
+    pitfalls: [
+      "水量取决于较短的那根柱子（木桶效应）：min(height[left], height[right]) * (right - left)。",
+      "宽度是 right - left（两根柱子的间距），不是 right - left + 1！",
+      "为什么要移动较矮的一边？因为宽度一定会变小，如果动高柱子，短板不会变高，水量只会更小；只有把矮柱子换掉才有可能找到更高的短板。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(1)",
+    starter: `def max_area(height: list[int]) -> int:
+    # 提示：对撞双指针 left = 0, right = len(height) - 1，每次移动较矮的一边
+    pass
+`,
+    code: `def max_area(height: list[int]) -> int:
+    left, right = 0, len(height) - 1
+    ans = 0
+    while left < right:
+        area = min(height[left], height[right]) * (right - left)
+        ans = max(ans, area)
+        if height[left] < height[right]:
+            left += 1
+        else:
+            right -= 1
+    return ans`,
+    testCode: `
+def run_tests(ns):
+    if "max_area" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 max_area(height)", "actual": "未找到函数", "error": "请不要修改函数名 max_area"}]
+    fn = ns["max_area"]
+    cases = [
+        ([1, 8, 6, 2, 5, 4, 8, 3, 7], 49),
+        ([1, 1], 1),
+        ([4, 3, 2, 1, 4], 16),
+        ([1, 2, 1], 2),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy())
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"height = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"height = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   }
