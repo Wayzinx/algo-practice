@@ -731,7 +731,7 @@ def run_tests(ns):
     topic: "双指针",
     difficulty: "简单",
     batch: "练习 05",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-01",
     description: "如果在将所有大写字符转换为小写字符、并移除所有非字母数字字符之后，字符串正着读和反着读都一样，则认为是回文串。给你一个字符串 s，判断它是不是回文串（例如 \"i'm mi\" 过滤后是 \"immi\"，返回 True）。",
     example: "输入：s = \"i'm mi\"                           ->  输出：True（过滤后为 \"immi\"）\n输入：s = \"A man, a plan, a canal: Panama\"   ->  输出：True\n输入：s = \"race a car\"                       ->  输出：False",
@@ -797,7 +797,7 @@ def run_tests(ns):
     topic: "双指针",
     difficulty: "中等",
     batch: "练习 05",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-01",
     description: "给你一个字符串 s，找到 s 中最长的回文子串（连续子串）。如果存在多个长度相同的最长回文子串，返回任意一个即可（面试超高频中等题）。",
     example: '输入：s = "babad"  ->  输出："bab"（"aba" 同样有效）\n输入：s = "cbbd"   ->  输出："bb"\n输入：s = "a"      ->  输出："a"',
@@ -854,6 +854,264 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": ok, "input": f"s = {s!r}", "expected": exp_str, "actual": repr(got), "error": None})
         except Exception as e:
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"s = {s!r}", "expected": exp_str, "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p15-best-time-buy-sell-stock",
+    num: "15",
+    title: "买卖股票的最佳时机（LeetCode 121）",
+    topic: "贪心",
+    difficulty: "简单",
+    batch: "练习 06",
+    status: "new",
+    dateAdded: "2026-12-02",
+    description: "给定一个数组 prices，它的第 i 个元素 prices[i] 表示一支给定股票第 i 天的价格。你只能选择某一天买入这只股票，并选择在未来的某一个不同的日子卖出该股票。设计一个算法计算你能获取的最大利润；如果不能获取任何利润，返回 0。",
+    example: "输入：prices = [7, 1, 5, 3, 6, 4]  ->  输出：5（第 2 天价格 1 买入，第 5 天价格 6 卖出，利润 6 - 1 = 5）\n输入：prices = [7, 6, 4, 3, 1]     ->  输出：0（价格一直跌，不买卖利润为 0）",
+    hint: "一次遍历 + 维护历史最低价：边走边记录「到今天为止见过的最低买入价 min_price」，再用当前价格减去 min_price 更新最大利润 max_profit = max(max_profit, price - min_price)。",
+    pitfalls: [
+      "不能先用 max(prices) - min(prices)！因为必须「先买后卖」，最低价如果出现在最高价之后（比如 [7, 6, 4, 3, 1]）就不能算。",
+      "min_price 初始可以设为 float('inf')（或 prices[0]），max_profit 初始为 0（保证亏钱时返回 0 而不是负数）。",
+      "不要写两层 for 循环暴力枚举（O(n²) 数据量大时会超时），边遍历边更新历史最低价只需 O(n)。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(1)",
+    starter: `def max_profit(prices: list[int]) -> int:
+    # 提示：边遍历边维护 min_price（历史最低价）和 max_profit（最大利润）
+    pass
+`,
+    code: `def max_profit(prices: list[int]) -> int:
+    min_price = float("inf")
+    max_profit_val = 0
+    for price in prices:
+        min_price = min(min_price, price)
+        max_profit_val = max(max_profit_val, price - min_price)
+    return max_profit_val`,
+    testCode: `
+def run_tests(ns):
+    if "max_profit" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 max_profit(prices)", "actual": "未找到函数", "error": "请不要修改函数名 max_profit"}]
+    fn = ns["max_profit"]
+    cases = [
+        ([7, 1, 5, 3, 6, 4], 5),
+        ([7, 6, 4, 3, 1], 0),
+        ([1, 2], 1),
+        ([2, 4, 1], 2),
+        ([5], 0),
+        ([], 0),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy())
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"prices = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"prices = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p16-merge-two-sorted-lists",
+    num: "16",
+    title: "合并两个有序链表（LeetCode 21）",
+    topic: "链表",
+    difficulty: "简单",
+    batch: "练习 06",
+    status: "new",
+    dateAdded: "2026-12-02",
+    description: "将两个升序链表 list1 和 list2 合并为一个新的升序链表并返回（新链表是通过拼接给定的两个链表的所有节点组成的）。",
+    example: "输入：list1 = [1, 2, 4], list2 = [1, 3, 4]  ->  输出：[1, 1, 2, 3, 4, 4]\n输入：list1 = [], list2 = [0]              ->  输出：[0]",
+    hint: "链表黄金套路——虚拟头节点（哨兵节点）dummy = ListNode(0)，再准备一个移动指针 cur = dummy。while list1 and list2: 谁的值小就把 cur.next 指向谁并往后挪；循环结束后把还没走完的那条链表直接整段接上：cur.next = list1 or list2，最后返回 dummy.next。",
+    pitfalls: [
+      "为什么要用 dummy = ListNode(0)？因为如果不用哨兵节点，还得单独写一堆 if 判断新链表的头节点是谁；有了 dummy，最后直接 return dummy.next 就行。",
+      "移动指针 cur 每次都要往后挪一步（cur = cur.next），别只顾着挪 list1 或 list2。",
+      "while list1 and list2 结束后，别忘了接上剩下的尾巴：cur.next = list1 if list1 else list2（简写就是 cur.next = list1 or list2）。"
+    ],
+    timeComplexity: "O(m + n)",
+    spaceComplexity: "O(1)",
+    starter: `class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def merge_two_lists(list1, list2):
+    # 提示：建一个虚拟头节点 dummy = ListNode(0)，cur = dummy 往后串节点
+    pass
+`,
+    code: `class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def merge_two_lists(list1, list2):
+    dummy = ListNode(0)
+    cur = dummy
+    while list1 and list2:
+        if list1.val <= list2.val:
+            cur.next = list1
+            list1 = list1.next
+        else:
+            cur.next = list2
+            list2 = list2.next
+        cur = cur.next
+    cur.next = list1 or list2
+    return dummy.next`,
+    testCode: `
+def run_tests(ns):
+    if "merge_two_lists" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 merge_two_lists(list1, list2)", "actual": "未找到函数", "error": "请不要修改函数名 merge_two_lists"}]
+    fn = ns["merge_two_lists"]
+    NodeCls = ns.get("ListNode")
+    if NodeCls is None:
+        class _FallbackNode:
+            def __init__(self, val=0, next=None):
+                self.val = val
+                self.next = next
+        NodeCls = _FallbackNode
+
+    def build_list(arr):
+        dummy = NodeCls(0)
+        cur = dummy
+        for v in arr:
+            cur.next = NodeCls(v)
+            cur = cur.next
+        return dummy.next
+
+    def to_list(node):
+        res = []
+        steps = 0
+        while node is not None:
+            steps += 1
+            if steps > 200:
+                raise ValueError("检测到链表成环（死循环）！检查是否正确更新了 cur.next")
+            res.append(node.val)
+            node = node.next
+        return res
+
+    cases = [
+        ([1, 2, 4], [1, 3, 4], [1, 1, 2, 3, 4, 4]),
+        ([], [], []),
+        ([], [0], [0]),
+        ([2, 5], [1, 3, 4, 6], [1, 2, 3, 4, 5, 6]),
+    ]
+    results = []
+    for idx, (a, b, exp) in enumerate(cases, 1):
+        try:
+            got_head = fn(build_list(a), build_list(b))
+            got = to_list(got_head)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"list1 = {a}, list2 = {b}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"list1 = {a}, list2 = {b}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p17-max-depth-binary-tree",
+    num: "17",
+    title: "二叉树的最大深度（LeetCode 104）",
+    topic: "二叉树",
+    difficulty: "简单",
+    batch: "练习 06",
+    status: "new",
+    dateAdded: "2026-12-02",
+    description: "给定一个二叉树的根节点 root，返回其最大深度（从根节点到最远叶子节点的最长路径上的节点数）。",
+    example: "输入：root = [3, 9, 20, None, None, 15, 7]  ->  输出：3\n输入：root = [1, None, 2]                     ->  输出：2\n输入：root = []                               ->  输出：0",
+    hint: "递归只需要 3 行：如果 root 为空返回 0；否则整棵树的深度 = 1 + max(左子树深度, 右子树深度)。也可以用速查表里的 deque 做层序遍历（BFS），每走完一层 depth += 1。",
+    pitfalls: [
+      "递归一定要先写终止条件：if not root: return 0，否则调用 root.left 会报 AttributeError: 'NoneType' object has no attribute 'left'。",
+      "写递归时别试图在脑子里把每层都展开！只要相信 max_depth(root.left) 能返回左子树深度，当前层加上根节点自己就是 1 + max(left_h, right_h)。",
+      "如果用 BFS 层序遍历，每轮外层循环开始前必须先用 level_size = len(q) 固定这一层有几个节点，再用 for _ in range(level_size): 弹出整层。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(h)（h 为树高，最坏 O(n)）",
+    starter: `class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def max_depth(root) -> int:
+    # 提示：空节点返回 0，否则返回 1 + max(左子树深度, 右子树深度)
+    pass
+`,
+    code: `class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+# 写法 1：递归 DFS（面试最常用，3 行搞定）
+def max_depth(root) -> int:
+    if not root:
+        return 0
+    return 1 + max(max_depth(root.left), max_depth(root.right))
+
+# 写法 2：层序遍历 BFS（练 deque）
+from collections import deque
+def max_depth_bfs(root) -> int:
+    if not root:
+        return 0
+    q = deque([root])
+    depth = 0
+    while q:
+        for _ in range(len(q)):
+            node = q.popleft()
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+        depth += 1
+    return depth`,
+    testCode: `
+def run_tests(ns):
+    if "max_depth" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 max_depth(root)", "actual": "未找到函数", "error": "请不要修改函数名 max_depth"}]
+    fn = ns["max_depth"]
+    TreeCls = ns.get("TreeNode")
+    if TreeCls is None:
+        class _FallbackTreeNode:
+            def __init__(self, val=0, left=None, right=None):
+                self.val = val
+                self.left = left
+                self.right = right
+        TreeCls = _FallbackTreeNode
+
+    from collections import deque
+    def build_tree(arr):
+        if not arr or arr[0] is None:
+            return None
+        root = TreeCls(arr[0])
+        q = deque([root])
+        i = 1
+        while q and i < len(arr):
+            node = q.popleft()
+            if i < len(arr) and arr[i] is not None:
+                node.left = TreeCls(arr[i])
+                q.append(node.left)
+            i += 1
+            if i < len(arr) and arr[i] is not None:
+                node.right = TreeCls(arr[i])
+                q.append(node.right)
+            i += 1
+        return root
+
+    cases = [
+        ([3, 9, 20, None, None, 15, 7], 3),
+        ([1, None, 2], 2),
+        ([], 0),
+        ([1], 1),
+        ([1, 2, None, 3, None, 4], 4),
+    ]
+    results = []
+    for idx, (arr, exp) in enumerate(cases, 1):
+        try:
+            got = fn(build_tree(arr))
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"root = {arr}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"root = {arr}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   }
