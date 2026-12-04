@@ -576,95 +576,54 @@ def run_tests(ns):
 `
   },
   {
-    id: "p11-reverse-linked-list",
+    id: "p11-max-subarray",
     num: "11",
-    title: "反转链表（LeetCode 206）",
-    topic: "链表",
-    difficulty: "简单",
+    title: "最大子数组和（LeetCode 53）",
+    topic: "动态规划",
+    difficulty: "中等",
     batch: "练习 04",
     status: "new",
-    dateAdded: "2026-12-01",
-    description: "给你单链表的头节点 head，请你反转链表，并返回反转后的链表头节点（面试最经典链表入门题）。",
-    example: "输入：1 -> 2 -> 3 -> 4 -> 5  ->  输出：5 -> 4 -> 3 -> 2 -> 1\n输入：[]                     ->  输出：[]",
-    hint: "准备两个指针：prev = None，curr = head。while curr: 每次做固定 4 步：① 先存下家 nxt = curr.next；② 调转箭头 curr.next = prev；③ prev 往前走 prev = curr；④ curr 往前走 curr = nxt。循环结束后返回 prev。",
+    dateAdded: "2026-12-04",
+    description: "给你一个整数数组 nums，请你找出一个具有最大和的「连续子数组」（子数组最少包含一个元素），返回其最大和。",
+    example: "输入：nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]  ->  输出：6（连续子数组 [4, -1, 2, 1] 的和最大，为 6）\n输入：nums = [-1, -2]                           ->  输出：-1",
+    hint: "边遍历边做「贪心/动态规划」抉择：用 cur 表示「以当前数字结尾的最大子数组和」。如果前面的累积和 cur <= 0，带上它只会拖后腿，不如从当前数 num 重新开始！即 cur = max(num, cur + num)，再用 ans = max(ans, cur) 记录全局最大值。",
     pitfalls: [
-      "改写 curr.next = prev 之前，必须先用 nxt = curr.next 存住后面的节点，否则链表直接断掉再也找不到了！",
-      "更新顺序不能反：先 prev = curr，再 curr = nxt。",
-      "最后返回的是 prev，不是 curr（因为循环停下来的时候 curr 已经是 None 了）。"
+      "ans 不能初始化成 0！如果数组全是负数（比如 [-1, -2]），答案应该是 -1 而不是 0。初始化要写 cur = ans = nums[0]，然后从 nums[1:] 开始遍历。",
+      "子数组必须是「连续」的，不能跳过负数把正数全加起来。"
     ],
     timeComplexity: "O(n)",
     spaceComplexity: "O(1)",
-    starter: `class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-def reverse_list(head):
-    # 提示：prev = None, curr = head，记住每次循环固定 4 步
+    starter: `def max_subarray(nums: list[int]) -> int:
+    # 提示：cur 表示以当前元素结尾的最大和，前面拖后腿就从当前数重新开始
     pass
 `,
-    code: `class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-def reverse_list(head):
-    prev = None
-    curr = head
-    while curr:
-        nxt = curr.next   # 1. 先存住下一个节点
-        curr.next = prev  # 2. 反转当前节点的箭头
-        prev = curr       # 3. prev 往前挪一步
-        curr = nxt        # 4. curr 往前挪一步
-    return prev`,
+    code: `def max_subarray(nums: list[int]) -> int:
+    cur = nums[0]
+    ans = nums[0]
+    for num in nums[1:]:
+        cur = max(num, cur + num)
+        ans = max(ans, cur)
+    return ans`,
     testCode: `
 def run_tests(ns):
-    if "reverse_list" not in ns:
-        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 reverse_list(head)", "actual": "未找到函数", "error": "请不要修改函数名 reverse_list"}]
-    fn = ns["reverse_list"]
-    NodeCls = ns.get("ListNode")
-    if NodeCls is None:
-        class _FallbackNode:
-            def __init__(self, val=0, next=None):
-                self.val = val
-                self.next = next
-        NodeCls = _FallbackNode
-
-    def build_list(arr):
-        dummy = NodeCls(0)
-        cur = dummy
-        for v in arr:
-            cur.next = NodeCls(v)
-            cur = cur.next
-        return dummy.next
-
-    def to_list(node):
-        res = []
-        steps = 0
-        while node is not None:
-            steps += 1
-            if steps > 100:
-                raise ValueError("检测到链表成环（死循环）！检查是否正确更新了 curr.next 和 prev")
-            res.append(node.val)
-            node = node.next
-        return res
-
+    if "max_subarray" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 max_subarray(nums)", "actual": "未找到函数", "error": "请不要修改函数名 max_subarray"}]
+    fn = ns["max_subarray"]
     cases = [
-        ([1, 2, 3, 4, 5], [5, 4, 3, 2, 1]),
-        ([1, 2], [2, 1]),
-        ([1], [1]),
-        ([], []),
+        ([-2, 1, -3, 4, -1, 2, 1, -5, 4], 6),
+        ([1], 1),
+        ([5, 4, -1, 7, 8], 23),
+        ([-1, -2], -1),
+        ([-5, -1, -3], -1),
     ]
     results = []
     for idx, (raw, exp) in enumerate(cases, 1):
         try:
-            head = build_list(raw)
-            got_head = fn(head)
-            got = to_list(got_head)
+            got = fn(raw.copy())
             ok = (got == exp)
-            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"head = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
         except Exception as e:
-            results.append({"name": f"用例 {idx}", "passed": False, "input": f"head = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   },
@@ -912,206 +871,112 @@ def run_tests(ns):
 `
   },
   {
-    id: "p16-merge-two-sorted-lists",
+    id: "p16-climbing-stairs",
     num: "16",
-    title: "合并两个有序链表（LeetCode 21）",
-    topic: "链表",
+    title: "爬楼梯（LeetCode 70）",
+    topic: "动态规划",
     difficulty: "简单",
     batch: "练习 06",
     status: "new",
-    dateAdded: "2026-12-02",
-    description: "将两个升序链表 list1 和 list2 合并为一个新的升序链表并返回（新链表是通过拼接给定的两个链表的所有节点组成的）。",
-    example: "输入：list1 = [1, 2, 4], list2 = [1, 3, 4]  ->  输出：[1, 1, 2, 3, 4, 4]\n输入：list1 = [], list2 = [0]              ->  输出：[0]",
-    hint: "链表黄金套路——虚拟头节点（哨兵节点）dummy = ListNode(0)，再准备一个移动指针 cur = dummy。while list1 and list2: 谁的值小就把 cur.next 指向谁并往后挪；循环结束后把还没走完的那条链表直接整段接上：cur.next = list1 or list2，最后返回 dummy.next。",
+    dateAdded: "2026-12-04",
+    description: "假设你正在爬楼梯。需要 n 阶你才能到达楼顶。每次你可以爬 1 或 2 个台阶。你有多少种不同的方法可以爬到楼顶呢？（n >= 1）",
+    example: "输入：n = 2  ->  输出：2（1+1 或 2）\n输入：n = 3  ->  输出：3（1+1+1、1+2 或 2+1）",
+    hint: "逆推找规律：想跨到第 i 阶，最后一步要么从第 i - 1 阶跨 1 步上来，要么从第 i - 2 阶跨 2 步上来，所以方法数 f(i) = f(i - 1) + f(i - 2)（就是斐波那契数列！）。用两个变量 a, b 滚动更新即可。",
     pitfalls: [
-      "为什么要用 dummy = ListNode(0)？因为如果不用哨兵节点，还得单独写一堆 if 判断新链表的头节点是谁；有了 dummy，最后直接 return dummy.next 就行。",
-      "移动指针 cur 每次都要往后挪一步（cur = cur.next），别只顾着挪 list1 或 list2。",
-      "while list1 and list2 结束后，别忘了接上剩下的尾巴：cur.next = list1 if list1 else list2（简写就是 cur.next = list1 or list2）。"
+      "千万别直接写朴素递归 return climb_stairs(n - 1) + climb_stairs(n - 2)，n = 40 时会重复计算上亿次直接超时！用 for 循环滚动变量只需 O(n)。",
+      "记得处理边界：n <= 2 时直接返回 n。",
+      "Python 滚动赋值可以直接写一行：a, b = b, a + b（会先算完右边再一起赋值，不用临时变量）。"
     ],
-    timeComplexity: "O(m + n)",
+    timeComplexity: "O(n)",
     spaceComplexity: "O(1)",
-    starter: `class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-def merge_two_lists(list1, list2):
-    # 提示：建一个虚拟头节点 dummy = ListNode(0)，cur = dummy 往后串节点
+    starter: `def climb_stairs(n: int) -> int:
+    # 提示：第 i 阶的方法数 = 第 i-1 阶 + 第 i-2 阶，用循环滚动更新
     pass
 `,
-    code: `class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-def merge_two_lists(list1, list2):
-    dummy = ListNode(0)
-    cur = dummy
-    while list1 and list2:
-        if list1.val <= list2.val:
-            cur.next = list1
-            list1 = list1.next
-        else:
-            cur.next = list2
-            list2 = list2.next
-        cur = cur.next
-    cur.next = list1 or list2
-    return dummy.next`,
+    code: `def climb_stairs(n: int) -> int:
+    if n <= 2:
+        return n
+    a, b = 1, 2
+    for _ in range(3, n + 1):
+        a, b = b, a + b
+    return b`,
     testCode: `
 def run_tests(ns):
-    if "merge_two_lists" not in ns:
-        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 merge_two_lists(list1, list2)", "actual": "未找到函数", "error": "请不要修改函数名 merge_two_lists"}]
-    fn = ns["merge_two_lists"]
-    NodeCls = ns.get("ListNode")
-    if NodeCls is None:
-        class _FallbackNode:
-            def __init__(self, val=0, next=None):
-                self.val = val
-                self.next = next
-        NodeCls = _FallbackNode
-
-    def build_list(arr):
-        dummy = NodeCls(0)
-        cur = dummy
-        for v in arr:
-            cur.next = NodeCls(v)
-            cur = cur.next
-        return dummy.next
-
-    def to_list(node):
-        res = []
-        steps = 0
-        while node is not None:
-            steps += 1
-            if steps > 200:
-                raise ValueError("检测到链表成环（死循环）！检查是否正确更新了 cur.next")
-            res.append(node.val)
-            node = node.next
-        return res
-
+    if "climb_stairs" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 climb_stairs(n)", "actual": "未找到函数", "error": "请不要修改函数名 climb_stairs"}]
+    fn = ns["climb_stairs"]
     cases = [
-        ([1, 2, 4], [1, 3, 4], [1, 1, 2, 3, 4, 4]),
-        ([], [], []),
-        ([], [0], [0]),
-        ([2, 5], [1, 3, 4, 6], [1, 2, 3, 4, 5, 6]),
+        (1, 1),
+        (2, 2),
+        (3, 3),
+        (4, 5),
+        (5, 8),
+        (10, 89),
     ]
     results = []
-    for idx, (a, b, exp) in enumerate(cases, 1):
+    for idx, (n, exp) in enumerate(cases, 1):
         try:
-            got_head = fn(build_list(a), build_list(b))
-            got = to_list(got_head)
+            got = fn(n)
             ok = (got == exp)
-            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"list1 = {a}, list2 = {b}", "expected": repr(exp), "actual": repr(got), "error": None})
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"n = {n}", "expected": repr(exp), "actual": repr(got), "error": None})
         except Exception as e:
-            results.append({"name": f"用例 {idx}", "passed": False, "input": f"list1 = {a}, list2 = {b}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"n = {n}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   },
   {
-    id: "p17-max-depth-binary-tree",
+    id: "p17-merge-intervals",
     num: "17",
-    title: "二叉树的最大深度（LeetCode 104）",
-    topic: "二叉树",
-    difficulty: "简单",
+    title: "合并区间（LeetCode 56）",
+    topic: "排序",
+    difficulty: "中等",
     batch: "练习 06",
     status: "new",
-    dateAdded: "2026-12-02",
-    description: "给定一个二叉树的根节点 root，返回其最大深度（从根节点到最远叶子节点的最长路径上的节点数）。",
-    example: "输入：root = [3, 9, 20, None, None, 15, 7]  ->  输出：3\n输入：root = [1, None, 2]                     ->  输出：2\n输入：root = []                               ->  输出：0",
-    hint: "递归只需要 3 行：如果 root 为空返回 0；否则整棵树的深度 = 1 + max(左子树深度, 右子树深度)。也可以用速查表里的 deque 做层序遍历（BFS），每走完一层 depth += 1。",
+    dateAdded: "2026-12-04",
+    description: "以数组 intervals 表示若干个区间的集合，其中单个区间为 [start, end]。请你合并所有重叠的区间，并返回一个不重叠的区间数组（面试高频实用题）。",
+    example: "输入：intervals = [[1, 3], [2, 6], [8, 10], [15, 18]]\n输出：[[1, 6], [8, 10], [15, 18]]（[1, 3] 和 [2, 6] 重叠，合并为 [1, 6]）\n输入：intervals = [[1, 4], [4, 5]]\n输出：[[1, 5]]",
+    hint: "先按每个区间的左端点排序：intervals.sort(key=lambda x: x[0])。准备结果列表 merged = []，遍历每个区间 [s, e]：如果 merged 为空，或者当前左端点 s > merged[-1][1]（不重叠），就直接 append；否则有重叠，把 merged[-1][1] 更新为 max(merged[-1][1], e)。",
     pitfalls: [
-      "递归一定要先写终止条件：if not root: return 0，否则调用 root.left 会报 AttributeError: 'NoneType' object has no attribute 'left'。",
-      "写递归时别试图在脑子里把每层都展开！只要相信 max_depth(root.left) 能返回左子树深度，当前层加上根节点自己就是 1 + max(left_h, right_h)。",
-      "如果用 BFS 层序遍历，每轮外层循环开始前必须先用 level_size = len(q) 固定这一层有几个节点，再用 for _ in range(level_size): 弹出整层。"
+      "一定要先按左端点排序！否则像 [[1, 4], [0, 4]] 这种乱序区间就合并不了。",
+      "合并右端点时不能直接写成 merged[-1][1] = e，必须取 max(merged[-1][1], e)！因为可能出现大区间包住小区间的情况，如 [1, 4] 和 [2, 3]。",
+      "题目规定边界相接也算重叠（如 [1, 4] 和 [4, 5]），所以不重叠的条件是严格大于 s > merged[-1][1]。"
     ],
-    timeComplexity: "O(n)",
-    spaceComplexity: "O(h)（h 为树高，最坏 O(n)）",
-    starter: `class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-def max_depth(root) -> int:
-    # 提示：空节点返回 0，否则返回 1 + max(左子树深度, 右子树深度)
+    timeComplexity: "O(n log n)（排序开销）",
+    spaceComplexity: "O(n)",
+    starter: `def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:
+    # 提示：先按区间起点排序 intervals.sort(key=lambda x: x[0])，再逐个与 merged[-1] 比较
     pass
 `,
-    code: `class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-# 写法 1：递归 DFS（面试最常用，3 行搞定）
-def max_depth(root) -> int:
-    if not root:
-        return 0
-    return 1 + max(max_depth(root.left), max_depth(root.right))
-
-# 写法 2：层序遍历 BFS（练 deque）
-from collections import deque
-def max_depth_bfs(root) -> int:
-    if not root:
-        return 0
-    q = deque([root])
-    depth = 0
-    while q:
-        for _ in range(len(q)):
-            node = q.popleft()
-            if node.left:
-                q.append(node.left)
-            if node.right:
-                q.append(node.right)
-        depth += 1
-    return depth`,
+    code: `def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:
+    intervals.sort(key=lambda x: x[0])
+    merged = []
+    for start, end in intervals:
+        if not merged or start > merged[-1][1]:
+            merged.append([start, end])
+        else:
+            merged[-1][1] = max(merged[-1][1], end)
+    return merged`,
     testCode: `
 def run_tests(ns):
-    if "max_depth" not in ns:
-        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 max_depth(root)", "actual": "未找到函数", "error": "请不要修改函数名 max_depth"}]
-    fn = ns["max_depth"]
-    TreeCls = ns.get("TreeNode")
-    if TreeCls is None:
-        class _FallbackTreeNode:
-            def __init__(self, val=0, left=None, right=None):
-                self.val = val
-                self.left = left
-                self.right = right
-        TreeCls = _FallbackTreeNode
-
-    from collections import deque
-    def build_tree(arr):
-        if not arr or arr[0] is None:
-            return None
-        root = TreeCls(arr[0])
-        q = deque([root])
-        i = 1
-        while q and i < len(arr):
-            node = q.popleft()
-            if i < len(arr) and arr[i] is not None:
-                node.left = TreeCls(arr[i])
-                q.append(node.left)
-            i += 1
-            if i < len(arr) and arr[i] is not None:
-                node.right = TreeCls(arr[i])
-                q.append(node.right)
-            i += 1
-        return root
-
+    if "merge_intervals" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 merge_intervals(intervals)", "actual": "未找到函数", "error": "请不要修改函数名 merge_intervals"}]
+    fn = ns["merge_intervals"]
     cases = [
-        ([3, 9, 20, None, None, 15, 7], 3),
-        ([1, None, 2], 2),
-        ([], 0),
-        ([1], 1),
-        ([1, 2, None, 3, None, 4], 4),
+        ([[1, 3], [2, 6], [8, 10], [15, 18]], [[1, 6], [8, 10], [15, 18]]),
+        ([[1, 4], [4, 5]], [[1, 5]]),
+        ([[1, 4], [0, 4]], [[0, 4]]),
+        ([[1, 4], [2, 3]], [[1, 4]]),
+        ([[5, 7]], [[5, 7]]),
     ]
     results = []
-    for idx, (arr, exp) in enumerate(cases, 1):
+    for idx, (raw, exp) in enumerate(cases, 1):
         try:
-            got = fn(build_tree(arr))
+            cloned = [item.copy() for item in raw]
+            got = fn(cloned)
             ok = (got == exp)
-            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"root = {arr}", "expected": repr(exp), "actual": repr(got), "error": None})
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"intervals = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
         except Exception as e:
-            results.append({"name": f"用例 {idx}", "passed": False, "input": f"root = {arr}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"intervals = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   }
