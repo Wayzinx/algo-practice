@@ -582,7 +582,7 @@ def run_tests(ns):
     topic: "动态规划",
     difficulty: "中等",
     batch: "练习 04",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-04",
     description: "给你一个整数数组 nums，请你找出一个具有最大和的「连续子数组」（子数组最少包含一个元素），返回其最大和。",
     example: "输入：nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]  ->  输出：6（连续子数组 [4, -1, 2, 1] 的和最大，为 6）\n输入：nums = [-1, -2]                           ->  输出：-1",
@@ -823,7 +823,7 @@ def run_tests(ns):
     topic: "贪心",
     difficulty: "简单",
     batch: "练习 06",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-02",
     description: "给定一个数组 prices，它的第 i 个元素 prices[i] 表示一支给定股票第 i 天的价格。你只能选择某一天买入这只股票，并选择在未来的某一个不同的日子卖出该股票。设计一个算法计算你能获取的最大利润；如果不能获取任何利润，返回 0。",
     example: "输入：prices = [7, 1, 5, 3, 6, 4]  ->  输出：5（第 2 天价格 1 买入，第 5 天价格 6 卖出，利润 6 - 1 = 5）\n输入：prices = [7, 6, 4, 3, 1]     ->  输出：0（价格一直跌，不买卖利润为 0）",
@@ -877,7 +877,7 @@ def run_tests(ns):
     topic: "动态规划",
     difficulty: "简单",
     batch: "练习 06",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-04",
     description: "假设你正在爬楼梯。需要 n 阶你才能到达楼顶。每次你可以爬 1 或 2 个台阶。你有多少种不同的方法可以爬到楼顶呢？（n >= 1）",
     example: "输入：n = 2  ->  输出：2（1+1 或 2）\n输入：n = 3  ->  输出：3（1+1+1、1+2 或 2+1）",
@@ -931,7 +931,7 @@ def run_tests(ns):
     topic: "排序",
     difficulty: "中等",
     batch: "练习 06",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-04",
     description: "以数组 intervals 表示若干个区间的集合，其中单个区间为 [start, end]。请你合并所有重叠的区间，并返回一个不重叠的区间数组（面试高频实用题）。",
     example: "输入：intervals = [[1, 3], [2, 6], [8, 10], [15, 18]]\n输出：[[1, 6], [8, 10], [15, 18]]（[1, 3] 和 [2, 6] 重叠，合并为 [1, 6]）\n输入：intervals = [[1, 4], [4, 5]]\n输出：[[1, 5]]",
@@ -977,6 +977,202 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": ok, "input": f"intervals = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
         except Exception as e:
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"intervals = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p18-add-strings",
+    num: "18",
+    title: "字符串相加（LeetCode 415）",
+    topic: "双指针",
+    difficulty: "简单",
+    batch: "练习 07",
+    status: "new",
+    dateAdded: "2026-12-06",
+    description: "给定两个字符串形式的非负整数 num1 和 num2，计算它们的和并同样以字符串形式返回。注意：不能直接使用 int(num1) + int(num2) 把整个大整数转成 int（大数相加面试真题，阿里/字节高频）。",
+    example: '输入：num1 = "11", num2 = "123"   ->  输出："134"\n输入：num1 = "456", num2 = "77"   ->  输出："533"\n输入：num1 = "999", num2 = "1"    ->  输出："1000"',
+    hint: "模拟小学竖式加法：双指针 i = len(num1) - 1、j = len(num2) - 1 从右往左走，再用 carry = 0 记进位。只要 i >= 0 or j >= 0 or carry > 0，就取出当前位（越界则补 0）相加，把 total % 10 存进列表 res，carry = total // 10，最后把 res 反转并 \"\".join(...)。",
+    pitfalls: [
+      "while 条件一定写 while i >= 0 or j >= 0 or carry:，千万别忘了最后的 or carry，否则 \"999\" + \"1\" 最高位进的 1 会丢掉！",
+      "两个字符串长度可能不一样，取位时先判断 x = int(num1[i]) if i >= 0 else 0（单个数字字符转 int 是面试允许的，也可以用 ord(ch) - ord('0')）。",
+      "我们是从低位往高位算的，append 进 res 后最后一定要反转：\"\".join(res[::-1])（或者 res.reverse() 再 join）。"
+    ],
+    timeComplexity: "O(max(m, n))",
+    spaceComplexity: "O(max(m, n))",
+    starter: `def add_strings(num1: str, num2: str) -> str:
+    # 提示：双指针 i, j 从两个字符串末尾往前扫，并用 carry 记录进位（不要直接 int(num1) + int(num2)）
+    pass
+`,
+    code: `def add_strings(num1: str, num2: str) -> str:
+    i, j = len(num1) - 1, len(num2) - 1
+    carry = 0
+    res = []
+    while i >= 0 or j >= 0 or carry:
+        x = int(num1[i]) if i >= 0 else 0
+        y = int(num2[j]) if j >= 0 else 0
+        total = x + y + carry
+        res.append(str(total % 10))
+        carry = total // 10
+        i -= 1
+        j -= 1
+    return "".join(res[::-1])`,
+    testCode: `
+def run_tests(ns):
+    if "add_strings" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 add_strings(num1, num2)", "actual": "未找到函数", "error": "请不要修改函数名 add_strings"}]
+    fn = ns["add_strings"]
+    cases = [
+        ("11", "123", "134"),
+        ("456", "77", "533"),
+        ("0", "0", "0"),
+        ("999", "1", "1000"),
+        ("1", "99", "100"),
+    ]
+    results = []
+    for idx, (a, b, exp) in enumerate(cases, 1):
+        try:
+            got = fn(a, b)
+            ok = isinstance(got, str) and got == exp
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"num1 = {a!r}, num2 = {b!r}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"num1 = {a!r}, num2 = {b!r}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p19-longest-consecutive",
+    num: "19",
+    title: "最长连续序列（LeetCode 128）",
+    topic: "哈希表",
+    difficulty: "中等",
+    batch: "练习 07",
+    status: "new",
+    dateAdded: "2026-12-06",
+    description: "给定一个未排序的整数数组 nums，找出数字连续的最长序列（不要求序列元素在原数组中连续）的长度。要求时间复杂度为 O(n)（大厂面试高频热题）。",
+    example: "输入：nums = [100, 4, 200, 1, 3, 2]            ->  输出：4（最长连续序列是 [1, 2, 3, 4]）\n输入：nums = [0, 3, 7, 2, 5, 8, 4, 6, 0, 1]  ->  输出：9",
+    hint: "先把所有数放进集合 num_set = set(nums) 去重并实现 O(1) 查找。遍历 num_set 里的每个数 num：只有当 num - 1 不在 num_set 里（说明 num 是某段连续序列的「起点」！）才用 while 往后数 num + 1, num + 2...，这样每个数字最多只会被数一次。",
+    pitfalls: [
+      "为什么不能直接 sort()？排序是 O(n log n)，不满足题目要求的 O(n)；而且用 set +「只从起点开始数」比排序更好写！",
+      "核心关键判断：if num - 1 not in num_set:！漏掉这句就会退化成 O(n²)，大厂面试官最看重这一行优化。",
+      "直接遍历去重后的 num_set（for num in num_set:），不要遍历原列表 nums，避免重复数字白算一遍。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(n)",
+    starter: `def longest_consecutive(nums: list[int]) -> int:
+    # 提示：先转成 num_set = set(nums)，只从“没有前驱 (num - 1 not in num_set)”的起点往后数
+    pass
+`,
+    code: `def longest_consecutive(nums: list[int]) -> int:
+    num_set = set(nums)
+    ans = 0
+    for num in num_set:
+        # 只有当前数字是连续序列的起点时，才往后统计长度
+        if num - 1 not in num_set:
+            cur = num
+            streak = 1
+            while cur + 1 in num_set:
+                cur += 1
+                streak += 1
+            ans = max(ans, streak)
+    return ans`,
+    testCode: `
+def run_tests(ns):
+    if "longest_consecutive" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 longest_consecutive(nums)", "actual": "未找到函数", "error": "请不要修改函数名 longest_consecutive"}]
+    fn = ns["longest_consecutive"]
+    cases = [
+        ([100, 4, 200, 1, 3, 2], 4),
+        ([0, 3, 7, 2, 5, 8, 4, 6, 0, 1], 9),
+        ([], 0),
+        ([1, 2, 0, 1], 3),
+        ([9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6], 7),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy())
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p20-three-sum",
+    num: "20",
+    title: "三数之和（LeetCode 15）",
+    topic: "双指针",
+    difficulty: "中等",
+    batch: "练习 07",
+    status: "new",
+    dateAdded: "2026-12-06",
+    description: "给你一个整数数组 nums，找出所有和为 0 且不重复的三元组 [nums[i], nums[j], nums[k]]（注意：答案中不可以包含重复的三元组；字节/快手/腾讯超高频题）。",
+    example: "输入：nums = [-1, 0, 1, 2, -1, -4]  ->  输出：[[-1, -1, 2], [-1, 0, 1]]\n输入：nums = [0, 1, 1]              ->  输出：[]\n输入：nums = [0, 0, 0]              ->  输出：[[0, 0, 0]]",
+    hint: "先 nums.sort() 排序！外层 i 固定第一个数，内层用对撞双指针 left = i + 1, right = n - 1 找两数之和等于 -nums[i]（总和小于 0 则 left += 1，大于 0 则 right -= 1）。重点在于外层 i 和找到答案后的 left、right 都要跳过重复数字。",
+    pitfalls: [
+      "必须先排序 nums.sort()，这样既能用双指针，又方便跳过相邻的重复数字。",
+      "三处去重缺一不可：① 外层 if i > 0 and nums[i] == nums[i - 1]: continue（注意是和 i - 1 比，不是和 i + 1 比！）；② 找到一组解后，while left < right and nums[left] == nums[left + 1]: left += 1；③ while left < right and nums[right] == nums[right - 1]: right -= 1，然后再一起 left += 1, right -= 1。",
+      "小剪枝：排序后如果 nums[i] > 0，后面的数全大于 0，三数之和不可能为 0，直接 break！"
+    ],
+    timeComplexity: "O(n²)",
+    spaceComplexity: "O(1)（不计输出和排序栈）",
+    starter: `def three_sum(nums: list[int]) -> list[list[int]]:
+    # 提示：先 nums.sort()，外层固定 nums[i]，内层用 left = i + 1, right = len(nums) - 1 双指针 + 去重
+    pass
+`,
+    code: `def three_sum(nums: list[int]) -> list[list[int]]:
+    nums.sort()
+    n = len(nums)
+    ans = []
+    for i in range(n):
+        if nums[i] > 0:
+            break
+        if i > 0 and nums[i] == nums[i - 1]:
+            continue
+        left, right = i + 1, n - 1
+        while left < right:
+            s = nums[i] + nums[left] + nums[right]
+            if s < 0:
+                left += 1
+            elif s > 0:
+                right -= 1
+            else:
+                ans.append([nums[i], nums[left], nums[right]])
+                while left < right and nums[left] == nums[left + 1]:
+                    left += 1
+                while left < right and nums[right] == nums[right - 1]:
+                    right -= 1
+                left += 1
+                right -= 1
+    return ans`,
+    testCode: `
+def run_tests(ns):
+    if "three_sum" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 three_sum(nums)", "actual": "未找到函数", "error": "请不要修改函数名 three_sum"}]
+    fn = ns["three_sum"]
+    cases = [
+        ([-1, 0, 1, 2, -1, -4], [[-1, -1, 2], [-1, 0, 1]]),
+        ([0, 1, 1], []),
+        ([0, 0, 0], [[0, 0, 0]]),
+        ([0, 0, 0, 0], [[0, 0, 0]]),
+        ([-2, 0, 0, 2, 2], [[-2, 0, 2]]),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy())
+            if not isinstance(got, list) or not all(isinstance(t, list) and len(t) == 3 for t in got):
+                results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": "返回值需要是三元组列表（如 [[-1, 0, 1]]）"})
+                continue
+            norm_got = [sorted(t) for t in got]
+            norm_exp = [sorted(t) for t in exp]
+            has_dup = len({tuple(t) for t in norm_got}) != len(norm_got)
+            ok = (not has_dup) and sorted(norm_got) == sorted(norm_exp)
+            err = "结果中包含重复三元组，检查去重逻辑" if has_dup else None
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": err})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   }
