@@ -987,7 +987,7 @@ def run_tests(ns):
     topic: "双指针",
     difficulty: "简单",
     batch: "练习 07",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-06",
     description: "给定两个字符串形式的非负整数 num1 和 num2，计算它们的和并同样以字符串形式返回。注意：不能直接使用 int(num1) + int(num2) 把整个大整数转成 int（大数相加面试真题，阿里/字节高频）。",
     example: '输入：num1 = "11", num2 = "123"   ->  输出："134"\n输入：num1 = "456", num2 = "77"   ->  输出："533"\n输入：num1 = "999", num2 = "1"    ->  输出："1000"',
@@ -1046,7 +1046,7 @@ def run_tests(ns):
     topic: "哈希表",
     difficulty: "中等",
     batch: "练习 07",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-06",
     description: "给定一个未排序的整数数组 nums，找出数字连续的最长序列（不要求序列元素在原数组中连续）的长度。要求时间复杂度为 O(n)（大厂面试高频热题）。",
     example: "输入：nums = [100, 4, 200, 1, 3, 2]            ->  输出：4（最长连续序列是 [1, 2, 3, 4]）\n输入：nums = [0, 3, 7, 2, 5, 8, 4, 6, 0, 1]  ->  输出：9",
@@ -1105,7 +1105,7 @@ def run_tests(ns):
     topic: "双指针",
     difficulty: "中等",
     batch: "练习 07",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-06",
     description: "给你一个整数数组 nums，找出所有和为 0 且不重复的三元组 [nums[i], nums[j], nums[k]]（注意：答案中不可以包含重复的三元组；字节/快手/腾讯超高频题）。",
     example: "输入：nums = [-1, 0, 1, 2, -1, -4]  ->  输出：[[-1, -1, 2], [-1, 0, 1]]\n输入：nums = [0, 1, 1]              ->  输出：[]\n输入：nums = [0, 0, 0]              ->  输出：[[0, 0, 0]]",
@@ -1173,6 +1173,181 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": err})
         except Exception as e:
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p21-merge-sorted-array",
+    num: "21",
+    title: "合并两个有序数组（LeetCode 88）",
+    topic: "双指针",
+    difficulty: "简单",
+    batch: "练习 08",
+    status: "new",
+    dateAdded: "2026-12-08",
+    description: "给你两个按非递减顺序排列的整数数组 nums1 和 nums2，另有两个整数 m 和 n，分别表示 nums1 和 nums2 中的有效元素数目。请你合并 nums2 到 nums1 中，使合并后的数组同样按非递减顺序排列（原地修改 nums1，不需要返回值；nums1 长度为 m + n，后 n 位是 0 占位）。",
+    example: "输入：nums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [2, 5, 6], n = 3\n输出：原地变为 [1, 2, 2, 3, 5, 6]",
+    hint: "逆向双指针！如果从前往后放会覆盖 nums1 还没读到的数，不如「从后往前」挑大的数往 nums1[m + n - 1] 填：p1 = m - 1, p2 = n - 1, p = m + n - 1。只要 p2 >= 0（nums2 还有剩余），就把较大的那个放到 nums1[p]，然后对应指针减 1。",
+    pitfalls: [
+      "为什么从后往前填不会覆盖？因为 nums1 末尾正好有 n 个空位，就算把 nums2 全塞进去，最多也只是追上 p1，绝不会盖住未读元素！",
+      "循环条件只写 while p2 >= 0: 就够了——如果 nums2 先放完（p2 < 0），nums1 前面剩下的本来就在原地且有序；但如果 nums1 先用完（p1 < 0），还要把 nums2 剩下的拷过去，所以里面判断 p1 >= 0 and nums1[p1] > nums2[p2]。",
+      "题目要求原地修改 nums1，千万别写 nums1 = sorted(...)，那样只是改了局部变量指向，原列表没变！"
+    ],
+    timeComplexity: "O(m + n)",
+    spaceComplexity: "O(1)",
+    starter: `def merge_sorted_array(nums1: list[int], m: int, nums2: list[int], n: int) -> None:
+    # 提示：从后往前填！p1 = m - 1, p2 = n - 1, p = m + n - 1（原地修改 nums1，不用 return）
+    pass
+`,
+    code: `def merge_sorted_array(nums1: list[int], m: int, nums2: list[int], n: int) -> None:
+    p1, p2, p = m - 1, n - 1, m + n - 1
+    while p2 >= 0:
+        if p1 >= 0 and nums1[p1] > nums2[p2]:
+            nums1[p] = nums1[p1]
+            p1 -= 1
+        else:
+            nums1[p] = nums2[p2]
+            p2 -= 1
+        p -= 1`,
+    testCode: `
+def run_tests(ns):
+    if "merge_sorted_array" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 merge_sorted_array(nums1, m, nums2, n)", "actual": "未找到函数", "error": "请不要修改函数名 merge_sorted_array"}]
+    fn = ns["merge_sorted_array"]
+    cases = [
+        ([1, 2, 3, 0, 0, 0], 3, [2, 5, 6], 3, [1, 2, 2, 3, 5, 6]),
+        ([1], 1, [], 0, [1]),
+        ([0], 0, [1], 1, [1]),
+        ([4, 5, 6, 0, 0, 0], 3, [1, 2, 3], 3, [1, 2, 3, 4, 5, 6]),
+    ]
+    results = []
+    for idx, (a, m, b, n, exp) in enumerate(cases, 1):
+        try:
+            nums1 = a.copy()
+            fn(nums1, m, b.copy(), n)
+            ok = (nums1 == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums1={a}, m={m}, nums2={b}, n={n}", "expected": repr(exp), "actual": repr(nums1), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums1={a}, m={m}, nums2={b}, n={n}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p22-subarray-sum-k",
+    num: "22",
+    title: "和为 K 的子数组（LeetCode 560）",
+    topic: "哈希表",
+    difficulty: "中等",
+    batch: "练习 08",
+    status: "new",
+    dateAdded: "2026-12-08",
+    description: "给你一个整数数组 nums（可能包含负数和 0）和一个整数 k，请你统计并返回该数组中「和为 k 的连续子数组」的个数（大厂高频中等题）。",
+    example: "输入：nums = [1, 1, 1], k = 2       ->  输出：2（[1, 1] 出现两次）\n输入：nums = [1, 2, 3], k = 3       ->  输出：2（[1, 2] 和 [3]）\n输入：nums = [1, -1, 0], k = 0      ->  输出：3",
+    hint: "前缀和 + 哈希表（跟两数之和同款思维！）：边遍历边累加前缀和 pre_sum，用字典 count = {0: 1} 记录「每种前缀和之前出现过几次」。如果之前出现过 pre_sum - k，说明中间那一段子数组的和正好是 k，直接 ans += count.get(pre_sum - k, 0)，再更新 count[pre_sum] += 1。",
+    pitfalls: [
+      "为什么不能用滑动窗口？因为 nums 里可能有负数和 0！窗口右扩时和不一定变大、左缩时和不一定变小，不满足单调性。",
+      "核心初始化别漏：count = {0: 1}（或 defaultdict(int) 后先写 count[0] = 1）！表示「什么都不选时前缀和为 0 出现过 1 次」，否则从下标 0 开始恰好凑够 k 的子数组（比如 [1, 2], k = 3）会漏掉。",
+      "跟两数之和一样，必须「先查 count[pre_sum - k] 累加答案，再把当前 pre_sum 存进 count」，防止 k = 0 时自己减自己多算 1 次。"
+    ],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(n)",
+    starter: `def subarray_sum(nums: list[int], k: int) -> int:
+    # 提示：前缀和 pre_sum + 字典 count = {0: 1}，先查 pre_sum - k 再存 pre_sum
+    pass
+`,
+    code: `def subarray_sum(nums: list[int], k: int) -> int:
+    count = {0: 1}
+    pre_sum = 0
+    ans = 0
+    for num in nums:
+        pre_sum += num
+        ans += count.get(pre_sum - k, 0)
+        count[pre_sum] = count.get(pre_sum, 0) + 1
+    return ans`,
+    testCode: `
+def run_tests(ns):
+    if "subarray_sum" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 subarray_sum(nums, k)", "actual": "未找到函数", "error": "请不要修改函数名 subarray_sum"}]
+    fn = ns["subarray_sum"]
+    cases = [
+        ([1, 1, 1], 2, 2),
+        ([1, 2, 3], 3, 2),
+        ([1, -1, 0], 0, 3),
+        ([0, 0, 0], 0, 6),
+        ([-1, -1, 1], 0, 1),
+    ]
+    results = []
+    for idx, (raw, k, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy(), k)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}, k = {k}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}, k = {k}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p23-search-rotated-array",
+    num: "23",
+    title: "搜索旋转排序数组（LeetCode 33）",
+    topic: "二分查找",
+    difficulty: "中等",
+    batch: "练习 08",
+    status: "new",
+    dateAdded: "2026-12-08",
+    description: "整数数组 nums 原来按升序排列（元素互不相同），在某个位置旋转了一段（例如 [0,1,2,4,5,6,7] 变成 [4,5,6,7,0,1,2]）。请你用 O(log n) 的二分查找找出 target 的下标，不存在返回 -1（字节/腾讯高频二分变形题）。",
+    example: "输入：nums = [4, 5, 6, 7, 0, 1, 2], target = 0  ->  输出：4\n输入：nums = [4, 5, 6, 7, 0, 1, 2], target = 3  ->  输出：-1\n输入：nums = [1], target = 0                    ->  输出：-1",
+    hint: "把旋转数组从中间 mid 劈开，左半边 [left, mid] 和右半边 [mid, right] 中「必定至少有一半是完全有序的」！先判断哪半边有序（看 nums[left] <= nums[mid]）：如果左半边有序，就检查 target 是否落在 [nums[left], nums[mid]) 里，是就去左边找，否则去右边；反之如果右半边有序，就检查 target 是否落在 (nums[mid], nums[right]] 里。",
+    pitfalls: [
+      "判断左半边有序一定要带等号：if nums[left] <= nums[mid]:！因为当区间只剩 2 个元素时（比如 [3, 1], target = 1），mid 算出来等于 left，不带等号就会误判成右半边有序。",
+      "判断 target 是否在有序那一半的范围内时，两端边界都要比较：nums[left] <= target < nums[mid]（或者 nums[mid] < target <= nums[right]），只比一边就会出错！",
+      "题目要求 O(log n)，直接用 for 循环或 nums.index()（O(n)）在面试里不算通过哦。"
+    ],
+    timeComplexity: "O(log n)",
+    spaceComplexity: "O(1)",
+    starter: `def search_rotated(nums: list[int], target: int) -> int:
+    # 提示：二分每次 mid 劈开后，左右必有一半是有序的，先判断 nums[left] <= nums[mid]
+    pass
+`,
+    code: `def search_rotated(nums: list[int], target: int) -> int:
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[left] <= nums[mid]:  # 左半边有序
+            if nums[left] <= target < nums[mid]:
+                right = mid - 1
+            else:
+                left = mid + 1
+        else:                        # 右半边有序
+            if nums[mid] < target <= nums[right]:
+                left = mid + 1
+            else:
+                right = mid - 1
+    return -1`,
+    testCode: `
+def run_tests(ns):
+    if "search_rotated" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 search_rotated(nums, target)", "actual": "未找到函数", "error": "请不要修改函数名 search_rotated"}]
+    fn = ns["search_rotated"]
+    cases = [
+        ([4, 5, 6, 7, 0, 1, 2], 0, 4),
+        ([4, 5, 6, 7, 0, 1, 2], 3, -1),
+        ([1], 0, -1),
+        ([1], 1, 0),
+        ([3, 1], 1, 1),
+        ([5, 1, 3], 5, 0),
+    ]
+    results = []
+    for idx, (raw, target, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy(), target)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   }
