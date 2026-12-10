@@ -1183,7 +1183,7 @@ def run_tests(ns):
     topic: "双指针",
     difficulty: "简单",
     batch: "练习 08",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-08",
     description: "给你两个按非递减顺序排列的整数数组 nums1 和 nums2，另有两个整数 m 和 n，分别表示 nums1 和 nums2 中的有效元素数目。请你合并 nums2 到 nums1 中，使合并后的数组同样按非递减顺序排列（原地修改 nums1，不需要返回值；nums1 长度为 m + n，后 n 位是 0 占位）。",
     example: "输入：nums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [2, 5, 6], n = 3\n输出：原地变为 [1, 2, 2, 3, 5, 6]",
@@ -1239,7 +1239,7 @@ def run_tests(ns):
     topic: "哈希表",
     difficulty: "中等",
     batch: "练习 08",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-08",
     description: "给你一个整数数组 nums（可能包含负数和 0）和一个整数 k，请你统计并返回该数组中「和为 k 的连续子数组」的个数（大厂高频中等题）。",
     example: "输入：nums = [1, 1, 1], k = 2       ->  输出：2（[1, 1] 出现两次）\n输入：nums = [1, 2, 3], k = 3       ->  输出：2（[1, 2] 和 [3]）\n输入：nums = [1, -1, 0], k = 0      ->  输出：3",
@@ -1294,7 +1294,7 @@ def run_tests(ns):
     topic: "二分查找",
     difficulty: "中等",
     batch: "练习 08",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-08",
     description: "整数数组 nums 原来按升序排列（元素互不相同），在某个位置旋转了一段（例如 [0,1,2,4,5,6,7] 变成 [4,5,6,7,0,1,2]）。请你用 O(log n) 的二分查找找出 target 的下标，不存在返回 -1（字节/腾讯高频二分变形题）。",
     example: "输入：nums = [4, 5, 6, 7, 0, 1, 2], target = 0  ->  输出：4\n输入：nums = [4, 5, 6, 7, 0, 1, 2], target = 3  ->  输出：-1\n输入：nums = [1], target = 0                    ->  输出：-1",
@@ -1348,6 +1348,222 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": repr(got), "error": None})
         except Exception as e:
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p24-spiral-matrix",
+    num: "24",
+    title: "螺旋矩阵（LeetCode 54）",
+    topic: "模拟",
+    difficulty: "中等",
+    batch: "练习 09",
+    status: "new",
+    dateAdded: "2026-12-10",
+    description: "给你一个 m 行 n 列的二维矩阵 matrix，请按照顺时针螺旋顺序，返回矩阵中的所有元素（字节高频真题 / 今天实战考过！）。",
+    example: "输入：matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n输出：[1, 2, 3, 6, 9, 8, 7, 4, 5]\n输入：matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]\n输出：[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+    hint: "最稳的「四边界收缩法」：维护四个边界 top = 0, bottom = m - 1, left = 0, right = n - 1。循环 while top <= bottom and left <= right: 按「从左到右（走完 top += 1）→ 从上到下（走完 right -= 1）→ 从右到左（走完 bottom -= 1）→ 从下到上（走完 left += 1）」的顺序遍历一圈。",
+    pitfalls: [
+      "最容易漏掉的边界坑：在走第 3 步（从右到左）之前，必须先判断 if top <= bottom:；在走第 4 步（从下到上）之前，必须先判断 if left <= right:！否则遇到 1×N 单行矩阵或 M×1 单列矩阵时，会把同一行/同一列重复遍历一遍！",
+      "Python 的 range(right, left - 1, -1) 和 range(bottom, top - 1, -1) 是左闭右开，倒序走的时候终点要写 left - 1 / top - 1，步长写 -1。",
+      "写之前先判断空矩阵：if not matrix or not matrix[0]: return []。"
+    ],
+    timeComplexity: "O(m * n)",
+    spaceComplexity: "O(1)（不计返回结果数组）",
+    starter: `def spiral_order(matrix: list[list[int]]) -> list[int]:
+    # 提示：维护 top, bottom, left, right 四个边界，走完一圈往里缩；向左和向上前记得再检查一次边界！
+    pass
+`,
+    code: `def spiral_order(matrix: list[list[int]]) -> list[int]:
+    if not matrix or not matrix[0]:
+        return []
+    top, bottom = 0, len(matrix) - 1
+    left, right = 0, len(matrix[0]) - 1
+    res = []
+
+    while top <= bottom and left <= right:
+        # 1. 上边：从左到右
+        for col in range(left, right + 1):
+            res.append(matrix[top][col])
+        top += 1
+
+        # 2. 右边：从上到下
+        for row in range(top, bottom + 1):
+            res.append(matrix[row][right])
+        right -= 1
+
+        # 3. 下边：从右到左（需确认还有未遍历的行）
+        if top <= bottom:
+            for col in range(right, left - 1, -1):
+                res.append(matrix[bottom][col])
+            bottom -= 1
+
+        # 4. 左边：从下到上（需确认还有未遍历的列）
+        if left <= right:
+            for row in range(bottom, top - 1, -1):
+                res.append(matrix[row][left])
+            left += 1
+
+    return res`,
+    testCode: `
+def run_tests(ns):
+    if "spiral_order" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 spiral_order(matrix)", "actual": "未找到函数", "error": "请不要修改函数名 spiral_order"}]
+    fn = ns["spiral_order"]
+    cases = [
+        ([[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1, 2, 3, 6, 9, 8, 7, 4, 5]),
+        ([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]),
+        ([[1, 2, 3]], [1, 2, 3]),
+        ([[1], [2], [3]], [1, 2, 3]),
+        ([[7]], [7]),
+        ([], []),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            cloned = [row.copy() for row in raw]
+            got = fn(cloned)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"matrix = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"matrix = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p25-permutations",
+    num: "25",
+    title: "全排列（LeetCode 46）",
+    topic: "回溯",
+    difficulty: "中等",
+    batch: "练习 09",
+    status: "new",
+    dateAdded: "2026-12-10",
+    description: "给定一个不含重复数字的整数数组 nums，返回其所有可能的全排列（可以按任意顺序返回；快手/字节高频回溯基础题）。",
+    example: "输入：nums = [1, 2, 3]  ->  输出：[[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]\n输入：nums = [0, 1]     ->  输出：[[0,1], [1,0]]",
+    hint: "回溯经典三步曲（做选择 → 递归 → 撤销选择）：维护当前路径 path = [] 和已用集合/数组 used。当 len(path) == len(nums) 时，说明凑齐了一个排列，把 path.copy() 放进结果 res；否则遍历每个数字，若没用过就放进 path 并标记已用，递归下一层，回来后 path.pop() 并取消标记。",
+    pitfalls: [
+      "存进结果时一定要写 res.append(path.copy())（或者 path[:]）！如果直接写 res.append(path)，因为列表是引用类型，最后 path 全 pop 空了，res 里会变成一堆 []！",
+      "递归返回后必须成对「撤销选择」：path.pop() 和 used[i] = False，否则后面的分支会被污染。",
+      "全排列每个位置都能从任意未选过的数里挑，所以每层循环都是从下标 0 开始遍历（不是从 startIndex 开始，那是“组合/子集”的写法）。"
+    ],
+    timeComplexity: "O(n * n!)",
+    spaceComplexity: "O(n)",
+    starter: `def permute(nums: list[int]) -> list[list[int]]:
+    # 提示：回溯模板（path + used），记得存结果时写 path.copy()，递归完记得 pop() 撤销选择
+    pass
+`,
+    code: `def permute(nums: list[int]) -> list[list[int]]:
+    res = []
+    path = []
+    used = [False] * len(nums)
+
+    def backtrack():
+        if len(path) == len(nums):
+            res.append(path.copy())
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            backtrack()
+            path.pop()
+            used[i] = False
+
+    backtrack()
+    return res`,
+    testCode: `
+def run_tests(ns):
+    if "permute" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 permute(nums)", "actual": "未找到函数", "error": "请不要修改函数名 permute"}]
+    fn = ns["permute"]
+    cases = [
+        ([1, 2, 3], [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]),
+        ([0, 1], [[0, 1], [1, 0]]),
+        ([1], [[1]]),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            got = fn(raw.copy())
+            if not isinstance(got, list) or not all(isinstance(p, list) for p in got):
+                results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": "返回值需要是二维列表"})
+                continue
+            has_dup = len({tuple(p) for p in got}) != len(got)
+            ok = (not has_dup) and sorted(got) == sorted(exp)
+            err = "结果中有重复排列或引用未拷贝（检查是否写了 path.copy()）" if has_dup else None
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": err})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p26-number-of-islands",
+    num: "26",
+    title: "岛屿数量（LeetCode 200）",
+    topic: "网格搜索",
+    difficulty: "中等",
+    batch: "练习 09",
+    status: "new",
+    dateAdded: "2026-12-10",
+    description: "给你一个由 '1'（陆地）和 '0'（水）组成的 m×n 二维网格 grid，请你计算网格中岛屿的数量（上下左右四个方向相连的 '1' 算同一座岛屿；滴滴/阿里/字节高频二维数组题）。",
+    example: "输入：grid = [\n  ['1', '1', '0', '0'],\n  ['1', '1', '0', '0'],\n  ['0', '0', '1', '0'],\n  ['0', '0', '0', '1']\n]\n输出：3",
+    hint: "把二维数组当地图「扫雷+沉岛」：两层循环遍历每个格子 (r, c)。只要发现 grid[r][c] == '1'，说明遇到新岛屿，ans += 1，然后立刻启动 dfs(r, c) 把这整座岛连着的所有 '1' 都原地改成 '0'（沉掉），防止后面重复计算。",
+    pitfalls: [
+      "注意 grid 里的元素是字符串 '1' 和 '0'，不是整数 1 和 0！判断时别写错成 grid[r][c] == 1。",
+      "在 dfs(r, c) 里一定要先写越界和遇水返回条件：if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != '1': return。",
+      "一定要先标沉 grid[r][c] = '0'，再去递归上下左右四个方向，否则相邻格子互相来回递归会无限死循环（RecursionError）！"
+    ],
+    timeComplexity: "O(m * n)",
+    spaceComplexity: "O(m * n)（最坏递归栈深度）",
+    starter: `def num_islands(grid: list[list[str]]) -> int:
+    # 提示：遇到 '1' 就 ans += 1，并用 dfs(r, c) 把整座岛相连的 '1' 都沉成 '0'
+    pass
+`,
+    code: `def num_islands(grid: list[list[str]]) -> int:
+    if not grid or not grid[0]:
+        return 0
+    rows, cols = len(grid), len(grid[0])
+
+    def dfs(r: int, c: int) -> None:
+        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != "1":
+            return
+        grid[r][c] = "0"  # 标记已访问（沉岛），防止死循环
+        dfs(r + 1, c)
+        dfs(r - 1, c)
+        dfs(r, c + 1)
+        dfs(r, c - 1)
+
+    ans = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "1":
+                ans += 1
+                dfs(r, c)
+    return ans`,
+    testCode: `
+def run_tests(ns):
+    if "num_islands" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 num_islands(grid)", "actual": "未找到函数", "error": "请不要修改函数名 num_islands"}]
+    fn = ns["num_islands"]
+    cases = [
+        ([["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]], 1),
+        ([["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]], 3),
+        ([["0","0"],["0","0"]], 0),
+        ([["1"]], 1),
+        ([], 0),
+    ]
+    results = []
+    for idx, (raw, exp) in enumerate(cases, 1):
+        try:
+            cloned = [row.copy() for row in raw]
+            got = fn(cloned)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"grid = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"grid = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   }
