@@ -1467,11 +1467,12 @@ def run_tests(ns):
     dateAdded: "2026-12-16",
     description: "给你一个整数数组 coins 表示不同面额的硬币，以及一个整数 amount 表示总金额。计算并返回可以凑成总金额所需的「最少硬币个数」；如果没有任何一种硬币组合能组成总金额，返回 -1（每种硬币的数量是无限的；大厂动规高频经典题）。",
     example: "输入：coins = [1, 2, 5], amount = 11  ->  输出：3（5 + 5 + 1 = 11）\n输入：coins = [2], amount = 3          ->  输出：-1\n输入：coins = [1], amount = 0          ->  输出：0",
-    hint: "一维动态规划（完全背包最小值）：定义 dp[i] 表示「凑出金额 i 所需的最少硬币数」，创建 dp = [amount + 1] * (amount + 1)，设 dp[0] = 0。外层遍历金额 i 从 1 到 amount，内层遍历硬币 c：只要 i >= c，就尝试用 dp[i - c] + 1 更新 dp[i] 的最小值。最后判断 dp[amount] 是否超过 amount。",
+    hint: "一维动态规划（完全背包最小值）：定义 dp[i] 表示「凑出金额 i 所需的最少硬币数」，创建 dp = [amount + 1] * (amount + 1)，设 dp[0] = 0。外层遍历硬币 coin，内层从 coin 到 amount 正序更新 dp[i] = min(dp[i], dp[i - coin] + 1)（直接从 coin 起步，连 if i >= coin 的判断都省掉了！）。最后判断 dp[amount] 是否大于 amount。",
     pitfalls: [
       "千万不能用贪心（每次优先拿最大硬币）！反例：coins = [1, 3, 4], amount = 6，贪心会选 4 + 1 + 1（3 枚），但最优解是 3 + 3（2 枚）。",
       "dp 初值不能设为 0 或 -1！因为状态转移是取 min(...)，必须初始化为不可能达到的大数（比如 amount + 1 或 float('inf')），同时单独设置 dp[0] = 0。",
-      "返回时别忘了处理无解情况：return dp[amount] if dp[amount] <= amount else -1。"
+      "内层循环从 coin 开始（range(coin, amount + 1)）不仅写法更短，在「完全背包求组合数」（如 LC 518 零钱兑换 II）里也是唯一正确的循环顺序，背这一套模板能通吃两道题！",
+      "返回时别忘了处理无解情况：return -1 if dp[amount] > amount else dp[amount]。"
     ],
     timeComplexity: "O(amount * len(coins))",
     spaceComplexity: "O(amount)",
@@ -1482,11 +1483,10 @@ def run_tests(ns):
     code: `def coin_change(coins: list[int], amount: int) -> int:
     dp = [amount + 1] * (amount + 1)
     dp[0] = 0
-    for i in range(1, amount + 1):
-        for c in coins:
-            if i >= c:
-                dp[i] = min(dp[i], dp[i - c] + 1)
-    return dp[amount] if dp[amount] <= amount else -1`,
+    for coin in coins:
+        for i in range(coin, amount + 1):
+            dp[i] = min(dp[i], dp[i - coin] + 1)
+    return -1 if dp[amount] > amount else dp[amount]`,
     testCode: `
 def run_tests(ns):
     if "coin_change" not in ns:
