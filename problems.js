@@ -3,62 +3,6 @@
 // =============================================================================
 window.PROBLEMS = [
   {
-    id: "p01-contains-duplicate",
-    num: "01",
-    title: "存在重复元素（LeetCode 217）",
-    topic: "哈希表",
-    difficulty: "简单",
-    batch: "练习 01",
-    status: "reviewed", // "reviewed"（考过的题） | "new"（新出的题）
-    dateAdded: "2026-11-26",
-    description: "给你一个整数列表 nums，如果任意数字出现至少两次返回 True，全部互不相同返回 False。",
-    example: "输入：nums = [1, 2, 3, 1]  ->  输出：True\n输入：nums = [1, 2, 3, 4]  ->  输出：False",
-    hint: "用 set(nums) 一键去重，比较去重前后长度是否相等；或者边遍历边用 seen = set() 记录，遇到已在 seen 里的数直接返回 True。",
-    pitfalls: [
-      "空集合必须写 set()，千万别写成 {}（{} 是空字典）。",
-      "if 条件: return True else: return False 可以直接简写成一行：return len(set(nums)) != len(nums)。"
-    ],
-    timeComplexity: "O(n)",
-    spaceComplexity: "O(n)",
-    starter: `def contains_duplicate(nums: list[int]) -> bool:
-    # 在这里写你的代码
-    pass
-`,
-    code: `def contains_duplicate(nums: list[int]) -> bool:
-    # 写法 1：利用 set 自动去重，比较长度（最简洁）
-    return len(set(nums)) != len(nums)
-
-# 写法 2：提前退出（数据量大时更省时间）
-def contains_duplicate_v2(nums: list[int]) -> bool:
-    seen = set()
-    for num in nums:
-        if num in seen:
-            return True
-        seen.add(num)
-    return False`,
-    testCode: `
-def run_tests(ns):
-    if "contains_duplicate" not in ns:
-        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 contains_duplicate(nums)", "actual": "未找到函数", "error": "请不要修改函数名 contains_duplicate"}]
-    fn = ns["contains_duplicate"]
-    cases = [
-        ([1, 2, 3, 1], True),
-        ([1, 2, 3, 4], False),
-        ([], False),
-        ([5, 5], True),
-    ]
-    results = []
-    for idx, (raw, exp) in enumerate(cases, 1):
-        try:
-            got = fn(raw.copy())
-            ok = (got == exp)
-            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
-        except Exception as e:
-            results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
-    return results
-`
-  },
-  {
     id: "p02-two-sum",
     num: "02",
     title: "两数之和（LeetCode 1）",
@@ -104,61 +48,6 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": ok, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": repr(got), "error": None})
         except Exception as e:
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"nums = {raw}, target = {target}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
-    return results
-`
-  },
-  {
-    id: "p03-group-by-length",
-    num: "03",
-    title: "按长度把单词分组",
-    topic: "哈希表",
-    difficulty: "简单",
-    batch: "练习 01",
-    status: "reviewed",
-    dateAdded: "2026-11-26",
-    description: "给你一个单词列表 words，把长度相同的单词放到同一个列表里，返回字典 {长度: [单词列表]}。",
-    example: '输入：["cat", "dog", "apple", "hi"]\n输出：{3: ["cat", "dog"], 5: ["apple"], 2: ["hi"]}',
-    hint: "用 defaultdict(list) 自动为新 key 创建空列表 []，遍历每个 word，往 result[len(word)].append(word) 追加即可。",
-    pitfalls: [
-      "千万别写 len = len(word)！变量名 len 会覆盖 Python 内置函数 len()，直接报 UnboundLocalError，要改叫 length。",
-      "看清题目要求返回整个字典（return result）还是只要分组列表（list(result.values())）。",
-      "用不到下标 i 时，直接写 for word in words: 比 enumerate 更清爽。"
-    ],
-    timeComplexity: "O(n)",
-    spaceComplexity: "O(n)",
-    starter: `from collections import defaultdict
-
-def group_by_length(words: list[str]) -> dict[int, list[str]]:
-    # 在这里写你的代码
-    pass
-`,
-    code: `from collections import defaultdict
-
-def group_by_length(words: list[str]) -> dict[int, list[str]]:
-    result = defaultdict(list)
-    for word in words:
-        length = len(word)
-        result[length].append(word)
-    return result`,
-    testCode: `
-def run_tests(ns):
-    if "group_by_length" not in ns:
-        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 group_by_length(words)", "actual": "未找到函数", "error": "请不要修改函数名 group_by_length"}]
-    fn = ns["group_by_length"]
-    cases = [
-        (["cat", "dog", "apple", "hi"], {3: ["cat", "dog"], 5: ["apple"], 2: ["hi"]}),
-        ([], {}),
-        (["a", "b", "cd"], {1: ["a", "b"], 2: ["cd"]}),
-    ]
-    results = []
-    for idx, (raw, exp) in enumerate(cases, 1):
-        try:
-            got = fn(raw.copy())
-            ok = isinstance(got, dict) and dict(got) == exp
-            shown = dict(got) if isinstance(got, dict) else got
-            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"words = {raw}", "expected": repr(exp), "actual": repr(shown), "error": None})
-        except Exception as e:
-            results.append({"name": f"用例 {idx}", "passed": False, "input": f"words = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   },
@@ -1358,7 +1247,7 @@ def run_tests(ns):
     topic: "模拟",
     difficulty: "中等",
     batch: "练习 09",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-10",
     description: "给你一个 m 行 n 列的二维矩阵 matrix，请按照顺时针螺旋顺序，返回矩阵中的所有元素（字节高频真题 / 今天实战考过！）。",
     example: "输入：matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n输出：[1, 2, 3, 6, 9, 8, 7, 4, 5]\n输入：matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]\n输出：[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
@@ -1437,7 +1326,7 @@ def run_tests(ns):
     topic: "回溯",
     difficulty: "中等",
     batch: "练习 09",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-10",
     description: "给定一个不含重复数字的整数数组 nums，返回其所有可能的全排列（可以按任意顺序返回；快手/字节高频回溯基础题）。",
     example: "输入：nums = [1, 2, 3]  ->  输出：[[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]\n输入：nums = [0, 1]     ->  输出：[[0,1], [1,0]]",
@@ -1506,7 +1395,7 @@ def run_tests(ns):
     topic: "网格搜索",
     difficulty: "中等",
     batch: "练习 09",
-    status: "new",
+    status: "reviewed",
     dateAdded: "2026-12-10",
     description: "给你一个由 '1'（陆地）和 '0'（水）组成的 m×n 二维网格 grid，请你计算网格中岛屿的数量（上下左右四个方向相连的 '1' 算同一座岛屿；滴滴/阿里/字节高频二维数组题）。",
     example: "输入：grid = [\n  ['1', '1', '0', '0'],\n  ['1', '1', '0', '0'],\n  ['0', '0', '1', '0'],\n  ['0', '0', '0', '1']\n]\n输出：3",
@@ -1564,6 +1453,61 @@ def run_tests(ns):
             results.append({"name": f"用例 {idx}", "passed": ok, "input": f"grid = {raw}", "expected": repr(exp), "actual": repr(got), "error": None})
         except Exception as e:
             results.append({"name": f"用例 {idx}", "passed": False, "input": f"grid = {raw}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
+    return results
+`
+  },
+  {
+    id: "p27-coin-change",
+    num: "27",
+    title: "零钱兑换（LeetCode 322）",
+    topic: "动态规划",
+    difficulty: "中等",
+    batch: "练习 10",
+    status: "new",
+    dateAdded: "2026-12-16",
+    description: "给你一个整数数组 coins 表示不同面额的硬币，以及一个整数 amount 表示总金额。计算并返回可以凑成总金额所需的「最少硬币个数」；如果没有任何一种硬币组合能组成总金额，返回 -1（每种硬币的数量是无限的；大厂动规高频经典题）。",
+    example: "输入：coins = [1, 2, 5], amount = 11  ->  输出：3（5 + 5 + 1 = 11）\n输入：coins = [2], amount = 3          ->  输出：-1\n输入：coins = [1], amount = 0          ->  输出：0",
+    hint: "一维动态规划（完全背包最小值）：定义 dp[i] 表示「凑出金额 i 所需的最少硬币数」，创建 dp = [amount + 1] * (amount + 1)，设 dp[0] = 0。外层遍历金额 i 从 1 到 amount，内层遍历硬币 c：只要 i >= c，就尝试用 dp[i - c] + 1 更新 dp[i] 的最小值。最后判断 dp[amount] 是否超过 amount。",
+    pitfalls: [
+      "千万不能用贪心（每次优先拿最大硬币）！反例：coins = [1, 3, 4], amount = 6，贪心会选 4 + 1 + 1（3 枚），但最优解是 3 + 3（2 枚）。",
+      "dp 初值不能设为 0 或 -1！因为状态转移是取 min(...)，必须初始化为不可能达到的大数（比如 amount + 1 或 float('inf')），同时单独设置 dp[0] = 0。",
+      "返回时别忘了处理无解情况：return dp[amount] if dp[amount] <= amount else -1。"
+    ],
+    timeComplexity: "O(amount * len(coins))",
+    spaceComplexity: "O(amount)",
+    starter: `def coin_change(coins: list[int], amount: int) -> int:
+    # 提示：dp[i] 表示凑成金额 i 的最少硬币数，初始化为 [amount + 1] * (amount + 1)，dp[0] = 0
+    pass
+`,
+    code: `def coin_change(coins: list[int], amount: int) -> int:
+    dp = [amount + 1] * (amount + 1)
+    dp[0] = 0
+    for i in range(1, amount + 1):
+        for c in coins:
+            if i >= c:
+                dp[i] = min(dp[i], dp[i - c] + 1)
+    return dp[amount] if dp[amount] <= amount else -1`,
+    testCode: `
+def run_tests(ns):
+    if "coin_change" not in ns:
+        return [{"name": "函数检查", "passed": False, "input": "-", "expected": "定义 coin_change(coins, amount)", "actual": "未找到函数", "error": "请不要修改函数名 coin_change"}]
+    fn = ns["coin_change"]
+    cases = [
+        ([1, 2, 5], 11, 3),
+        ([2], 3, -1),
+        ([1], 0, 0),
+        ([1, 3, 4], 6, 2),
+        ([2, 5, 10, 1], 27, 4),
+        ([186, 419, 83, 408], 6249, 20),
+    ]
+    results = []
+    for idx, (coins, amount, exp) in enumerate(cases, 1):
+        try:
+            got = fn(coins.copy(), amount)
+            ok = (got == exp)
+            results.append({"name": f"用例 {idx}", "passed": ok, "input": f"coins = {coins}, amount = {amount}", "expected": repr(exp), "actual": repr(got), "error": None})
+        except Exception as e:
+            results.append({"name": f"用例 {idx}", "passed": False, "input": f"coins = {coins}, amount = {amount}", "expected": repr(exp), "actual": "运行报错", "error": f"{type(e).__name__}: {e}"})
     return results
 `
   }
