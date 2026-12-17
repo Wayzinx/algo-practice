@@ -208,6 +208,12 @@ def _run_user_submission(user_code, test_code, mode="test"):
   // ---------------------------------------------------------------------------
   // HTML 转义 & 单遍 Python 语法高亮（用于参考答案和速查表）
   // ---------------------------------------------------------------------------
+  function getDiffClass(difficulty) {
+    if (difficulty === "困难") return "hard";
+    if (difficulty === "中等") return "medium";
+    return "easy";
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -491,7 +497,7 @@ def _run_user_submission(user_code, test_code, mode="test"):
     const items = PROBLEMS.filter((p) => {
       if (sidebarFilter === "待复习" && isReviewedToday(p.id)) return false;
       if (sidebarFilter !== "全部" && sidebarFilter !== "待复习" && p.topic !== sidebarFilter) return false;
-      if (q && !`${p.num} ${p.title} ${p.topic}`.toLowerCase().includes(q)) return false;
+      if (q && !`${p.num} ${p.title} ${p.topic} ${p.difficulty} ${p.batch}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -551,7 +557,7 @@ def _run_user_submission(user_code, test_code, mode="test"):
     const host = document.getElementById("problemDetail");
     const rec = getRecord(p.id);
     const reviewed = rec.lastReviewed === getTodayStr();
-    const diffCls = p.difficulty === "中等" ? "medium" : "easy";
+    const diffCls = getDiffClass(p.difficulty);
 
     host.innerHTML = `
       <div class="prob-header">
@@ -727,7 +733,7 @@ def _run_user_submission(user_code, test_code, mode="test"):
     const list = PROBLEMS.filter((p) => {
       if (ovTopicFilter !== "全部" && p.topic !== ovTopicFilter) return false;
       if (ovOnlyUnreviewed && isReviewedToday(p.id)) return false;
-      if (q && !`${p.title} ${p.topic} ${p.description} ${p.pitfalls.join(" ")}`.toLowerCase().includes(q)) return false;
+      if (q && !`${p.num} ${p.title} ${p.topic} ${p.difficulty} ${p.batch} ${p.description} ${p.pitfalls.join(" ")}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -741,7 +747,7 @@ def _run_user_submission(user_code, test_code, mode="test"):
     for (const p of list) {
       const rec = getRecord(p.id);
       const reviewed = rec.lastReviewed === getTodayStr();
-      const diffCls = p.difficulty === "中等" ? "medium" : "easy";
+      const diffCls = getDiffClass(p.difficulty);
       const card = document.createElement("div");
       card.className = `ov-card${reviewed ? " reviewed" : ""}`;
       card.innerHTML = `

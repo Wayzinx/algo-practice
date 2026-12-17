@@ -402,6 +402,7 @@ button, select, input {
 .badge.topic { background: var(--accent-soft); color: var(--accent); }
 .badge.easy { background: var(--green-soft); color: var(--green); }
 .badge.medium { background: var(--amber-soft); color: var(--amber); }
+.badge.hard { background: var(--rose-soft); color: var(--rose); }
 .badge.new-tag { background: var(--rose-soft); color: var(--rose); }
 .badge.meta { background: var(--surface-2); color: var(--text-muted); }
 
